@@ -1,0 +1,240 @@
+# 简历数据格式
+
+简历页面不再把内容写死在模板里。所有内容都存放在 `Orz/data/resumes/<profile>.yaml`，
+Hugo 在构建时读取并渲染。这样同一套页面可以承载多个人的简历，也可以在不改模板的前提下
+持续补充字段。
+
+## 设计原则
+
+- **内容与样式分离**：YAML 只描述事实和层级，不包含 HTML、CSS、颜色或布局信息。
+- **纯文本可读**：不依赖数据库和后台，Git 直接 diff、review、回滚。
+- **按档案隔离**：一个 YAML 文件对应一个人的一份简历，文件名即档案 ID。
+- **向后兼容**：新增可选字段不破坏旧数据；破坏性变更通过 `schemaVersion` 管理。
+- **模板按类型分发**：章节通过 `type` 选择渲染方式，新增内容类型不需要复制整页模板。
+
+## 文件位置
+
+```text
+Orz/data/resumes/
+├── wangzhizhou.yaml       # 档案 ID：wangzhizhou
+└── <profile-id>.yaml      # 以后新增的档案
+schemas/resume.schema.json # JSON Schema，约束字段与类型
+scripts/validate_resumes.py # 本地 / CI 校验脚本
+```
+
+`Orz/content/resume.md` 通过 front matter 选择要渲染的档案：
+
+```yaml
+type: "resume"
+resumeProfile: "wangzhizhou"
+```
+
+没有写 `resumeProfile` 时，使用 `Orz/config.toml` 中的默认档案：
+
+```toml
+[params.resume]
+  defaultProfile = "wangzhizhou"
+```
+
+渲染流程：
+
+1. `Orz/content/resume.md` 的 `resumeProfile` 决定读取哪个档案（缺省用 `defaultProfile`）。
+2. `Orz/layouts/resume/single.html` 读取 `hugo.Data.resumes.<profile>`。
+3. 模板按 `sections[].type` 分发到不同结构，自动编号并输出语义化 HTML。
+4. 视觉样式集中在 `Orz/assets/css/extended/custom.css`，数据文件不参与样式决策。
+
+## 顶层结构
+
+```yaml
+schemaVersion: 1             # 数据结构版本，当前模板只支持 1
+kind: resume                 # 文档类型，便于以后复用同一目录
+id: wangzhizhou              # 必须与文件名一致
+locale: zh-CN
+updatedAt: "2026-12"
+
+person:                      # 姓名、求职方向、摘要、基本信息
+  name: 王志舟
+  headline: ...
+  summary: ...
+  jobTargets: [...]
+  facts: [...]
+  photo: /images/resume-photo.png  # 可选，打印 PDF 时显示在右上角
+
+contacts: [...]              # 电话、邮箱等联系方式
+links: [...]                 # 个人应用、主页等外部链接
+pdf: /resume/name.pdf        # 可选，static 目录下的路径
+
+sections: [...]              # 按顺序渲染的章节
+```
+
+所有对象都允许追加字段；模板会忽略它不认识的字段。删除字段前先确认模板不再依赖它。
+
+## 章节类型
+
+`sections` 是有序数组，页面按数组顺序渲染并自动编号。每个章节必须包含
+`id`、`title`、`type`。
+
+### `entries`：时间线 / 卡片式条目
+
+适合教育经历、工作经历、项目经验。条目字段：
+
+```yaml
+- id: experience
+  title: 工作经历
+  type: entries
+  variant: detailed          # detailed（卡片）或 compact（紧凑行）
+  entries:
+    - title: 公司名称
+      subtitle: 职位 · 部门
+      period: "2019.07 – 2026.05"
+      summary: 一段概述
+      bullets: [直接挂在条目下的要点]
+      tags: [技术标签]
+      links:
+        - label: 相关链接
+          href: https://example.com
+      groups:                # 按主题分组的要点
+        - label: 业务方向
+          text: 一段说明
+          bullets: [要点 1, 要点 2]
+```
+
+`entries` 内的 `groups`、`bullets`、`tags`、`links` 都是可选的，可以按内容自由组合。
+
+### `groups`：标签 + 说明 / 要点
+
+适合技能清单、兴趣爱好等“分组说明”：
+
+```yaml
+- id: skills
+  title: 专业技能
+  type: groups
+  groups:
+    - label: Apple 平台客户端开发
+      bullets: [熟练使用 Objective-C、Swift, ...]
+    - label: 开源技术社区
+      text: 关注开源软件和技术社区……
+```
+
+### `bullets`：独立要点列表
+
+适合自我评价：
+
+```yaml
+- id: evaluation
+  title: 自我评价
+  type: bullets
+  bullets:
+    - 具备扎实的软件工程基础……
+```
+
+### `prose`：段落文本
+
+适合技术方向、个人总结：
+
+```yaml
+- id: direction
+  title: 技术方向
+  type: prose
+  paragraphs:
+    - 长期从事 Apple 平台客户端研发……
+```
+
+## 新增一个档案
+
+1. 复制 `Orz/data/resumes/wangzhizhou.yaml` 为 `Orz/data/resumes/lisi.yaml`。
+2. 修改 `id: lisi`，并替换内容。`id` 必须和文件名一致。
+3. 如果沿用示例中的 `pdf`，把 PDF 放到对应路径；没有 PDF 时删除这个字段，
+   页面不显示预览入口。
+4. 新建页面 `Orz/content/resume-lisi.md`：
+
+   ```yaml
+   ---
+   title: "李四 · 简历"
+   type: "resume"
+   resumeProfile: "lisi"
+   url: "/resume/lisi/"
+   hideMeta: true
+   ---
+   ```
+
+   文件位置可以放在 `Orz/content/` 下，`url` 决定最终访问路径。
+
+5. 如果这份简历要作为 `/resume/` 的默认内容，把 `config.toml` 中的
+   `defaultProfile` 改成 `lisi`；否则保持 `wangzhizhou`。
+
+不需要修改模板，也不需要新增 CSS。
+
+## 扩展字段与版本
+
+- **新增可选字段**：直接加到 YAML 和 JSON Schema，在模板中按需渲染，`schemaVersion`
+  保持为 `1`。旧档案不补字段也能继续构建。
+- **新增章节类型**：在 `schemas/resume.schema.json` 的 `section.type.enum` 中加入类型，
+  在 `Orz/layouts/resume/single.html` 中增加对应分支，并补充本文档。
+- **破坏性变更**：递增 `schemaVersion`，并让模板同时兼容旧版本，或一次性迁移所有档案。
+  当前模板遇到非 `1` 的版本会直接给出构建错误，避免静默渲染错误内容。
+
+## 编写约定
+
+- YAML 中的内容按**纯文本**渲染，不会执行 Markdown 或 HTML。需要强调时通过章节层级表达。
+- 中文字段建议写成单行。YAML 的 `>-` 折叠写法会在换行处插入空格，可能出现
+  “性能优化、 SDK” 这类中文标点后的多余空格。
+- 日期、时间段统一加引号（例如 `"2019.07 – 2026.05"`），避免被 YAML 解析成日期。
+- 章节 `id` 在一个档案内必须唯一，只使用小写字母、数字、`-`、`_`。
+- 长文本尽量拆成 `bullets`，不要在一个字段里堆大段文字。
+
+## PDF 生成
+
+网页简历和 PDF 共用同一份 YAML。PDF 通过打印样式排版，自动生成单栏简历和章节标题。
+
+推荐一键生成：
+
+```bash
+./scripts/generate_resume_assets.sh
+```
+
+脚本依次完成：构建站点 → 生成 PDF → 再次构建。
+
+分步执行：
+
+```bash
+./scripts/build_site.sh
+node scripts/generate_resume_pdf.mjs
+./scripts/build_site.sh
+```
+
+`generate_resume_pdf.mjs` 会启动临时静态服务和 Chrome / Chromium，输出
+`Orz/static/resume/wangzhizhou-resume.pdf`，并调用 `protect_resume_pdf.py` 写入只读权限。
+要求 Node.js 22+、Python 3 + PyMuPDF；可用 `--chrome <path>` 指定浏览器路径。
+
+在页面中点击「预览 PDF」，可以使用浏览器 PDF 阅读器自带的打印和下载功能。
+
+打印样式会隐藏网页上的卡片、按钮和标签，改为中心标题、章节标题和时间线条目。
+`@page` 同时设置白色页面背景，确保 PDF 页边距本身也是不透明白色，而不是透明区域。
+照片通过 `person.photo` 控制；当前使用 `Orz/static/images/resume-photo.png` 一寸证件照，不填时 PDF 不显示照片。
+
+PDF 会写入只读权限：允许阅读、打印、高质量打印、复制文本和无障碍读取；禁止修改页面、
+添加注释/标注、填写表单和组装页面。权限由阅读器遵守，不能阻止截图或不遵守权限的工具。
+
+简历页的「预览 PDF」会在新窗口中使用浏览器自带的 PDF 阅读器以 100% 缩放打开 PDF；PDF 页面本身
+已有不透明白色背景，不再受阅读器深色画布影响。
+
+## 校验
+
+本地：
+
+```bash
+python3 -m pip install pyyaml jsonschema
+python3 scripts/validate_resumes.py
+```
+
+校验内容包括：
+
+- YAML 语法与 JSON Schema 字段约束
+- `id` 与文件名是否一致
+- 章节 `id` 是否重复
+- 章节类型与所需字段是否匹配
+- 默认档案是否真实存在
+
+GitHub Actions 在构建前会执行同一脚本；Hugo 构建时模板还会检查档案是否存在、
+`schemaVersion` 是否受支持。

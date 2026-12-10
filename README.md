@@ -21,7 +21,7 @@
 
 - `/`：Hero 个人介绍、6 个精选产品、最近文章（有文章时出现）
 - `/products/`：产品与项目全览，按组织分组；默认展开第一组，功能详情再按产品折叠
-- `/resume/`：网页简历，支持下载 PDF 或打印导出
+- `/resume/`：网页简历，支持在线预览 PDF
 - `/about/`：个人简介与产品清单
 - `/post/`：文章列表（博客为辅）
 - `/404.html`：自定义 404 页面
@@ -39,7 +39,8 @@
 │   │   └── post/_index.md        # 文章索引
 │   ├── data/
 │   │   ├── products.yaml         # 首页精选产品数据
-│   │   ├── resume.yaml           # 简历内容（技能 / 项目 / 链接）
+│   │   ├── resumes/              # 简历数据（每人一个 YAML 档案）
+│   │   │   └── wangzhizhou.yaml
 │   │   └── showcase.yaml         # 产品全览页数据（分组 / 功能 / 外链）
 │   ├── assets/css/extended/
 │   │   └── custom.css            # 自定义设计系统与组件样式
@@ -61,8 +62,16 @@
 │   └── themes/PaperMod/          # 主题子模块，不要直接修改
 ├── scripts/
 │   ├── build_site.sh             # 解析域名并构建生产站点
+│   ├── generate_resume_assets.sh # 一键生成 PDF 并构建
+│   ├── generate_resume_pdf.mjs   # 从简历页生成 PDF
+│   ├── protect_resume_pdf.py     # 设置 PDF 只读权限
 │   ├── resolve_site_url.py       # 从 Pages 配置 / CNAME 解析站点地址
-│   └── sync_github_products.py   # 收集 GitHub 上带产品页的仓库
+│   ├── sync_github_products.py   # 收集 GitHub 上带产品页的仓库
+│   └── validate_resumes.py       # 校验简历数据与 JSON Schema
+├── schemas/
+│   └── resume.schema.json        # 简历数据结构约束
+├── docs/
+│   └── resume-data.md            # 简历数据格式与扩展说明
 ├── preview_site.sh               # 本地预览
 ├── publish_site.sh               # 本地一键发布到 gh-pages
 └── .github/workflows/hugo.yml    # GitHub Actions 自动构建与部署
@@ -84,9 +93,27 @@ git submodule update --init --recursive
 
 # 或指定端口
 PORT=8080 ./preview_site.sh
+
+# 局域网预览：手机 / 其他电脑连接同一个 Wi-Fi 后访问
+HOST=0.0.0.0 ./preview_site.sh
+# 等价写法
+LAN=1 ./preview_site.sh
 ```
 
 预览地址：<http://localhost:1313>
+
+启用局域网预览后，脚本会自动检测本机局域网 IP 并输出访问地址，例如
+`http://192.168.0.35:1313/`。如果手机无法访问，检查 macOS 防火墙是否允许 Hugo
+接受传入连接，并确认设备在同一个局域网。
+
+常用环境变量：
+
+| 变量 | 作用 | 默认值 |
+| --- | --- | --- |
+| `PORT` | 预览端口 | `1313` |
+| `HOST` | 监听地址；`0.0.0.0` 表示允许局域网访问 | `127.0.0.1` |
+| `LAN` | 设为 `1` 时等价于 `HOST=0.0.0.0` | 未设置 |
+| `NO_OPEN` | 设为 `1` 时不自动打开浏览器 | 未设置 |
 
 只构建不启动服务：
 
@@ -102,29 +129,55 @@ PORT=8080 ./preview_site.sh
 
 简历页地址：<https://profile.jokerhub.cn/resume/>
 
-- 页面内容在 `Orz/data/resume.yaml`，修改技能、项目、链接即可
-- 页面布局在 `Orz/layouts/resume/single.html`
-- PDF 文件放在 `Orz/static/resume/wangzhizhou-resume.pdf`
-- 构建时如果 PDF 存在，会自动显示「下载 PDF」按钮；不存在时仍可用「打印 / 导出 PDF」
+简历内容采用**与样式无关的纯文本 YAML** 存储，页面在构建时读取并渲染：
 
-更新简历后重新生成 PDF：
+- 数据文件：`Orz/data/resumes/<profile-id>.yaml`（当前为 `wangzhizhou.yaml`）
+- 页面布局：`Orz/layouts/resume/single.html`
+- 档案选择：`Orz/content/resume.md` 的 `resumeProfile`，默认值在 `config.toml` 的 `[params.resume]`
+- PDF 文件：`Orz/static/resume/wangzhizhou-resume.pdf`
+- 数据格式、章节类型、多档案扩展与版本约定：见 [`docs/resume-data.md`](docs/resume-data.md)
+
+新增字段只需改 YAML；新增章节类型需要在模板中增加一个渲染分支。新增其他人的简历时，
+复制一个 YAML 档案并新建对应页面即可，不需要复制整页模板或 CSS。
+
+构建时如果 PDF 存在，会自动显示「预览 PDF」按钮。点击后会在新窗口中用浏览器自带的
+PDF 阅读器以 100% 缩放打开，阅读器本身提供打印和下载能力。PDF 不存在时不显示预览入口。
+
+打印样式会隐藏导航、页脚、按钮和卡片，按传统单栏简历排版输出：居中标题、章节标题、
+工作/项目条目、A4 页面，视觉风格对齐常见的 iOS 工程师简历模板。
+
+PDF 页面四周边距固定为 16mm，不生成页码。
+打印时请选择 A4 纸张和「默认」边距，不要选择「无边距」，否则会覆盖 PDF 自身的页面边距。
+
+生成的 PDF 会写入只读权限：允许阅读、打印和复制文本，禁止修改页面、添加注释/标注、
+填写表单和组装页面。PDF 权限由阅读器遵守，不能阻止截图或不遵守权限的第三方工具。
+
+更新简历后重新生成 PDF（推荐）：
 
 ```bash
-# 1. 使用线上域名构建，保证 PDF 内部链接指向正式站点
+# 一次完成：构建 -> 生成 PDF -> 再次构建
+./scripts/generate_resume_assets.sh
+```
+
+依赖：Node.js 22+、Chrome / Chromium、Python 3 + PyMuPDF。
+
+也可以分步执行：
+
+```bash
 ./scripts/build_site.sh
-
-# 2. 启动本地静态服务
-python3 -m http.server 8080 --directory Orz/public
-
-# 3. 打开 http://localhost:8080/resume/
-#    点击「打印 / 导出 PDF」，在打印对话框中选择「存储为 PDF」
-#    将文件覆盖保存到 Orz/static/resume/wangzhizhou-resume.pdf
-
-# 4. 重新构建，把新 PDF 同步到产物目录
+node scripts/generate_resume_pdf.mjs
 ./scripts/build_site.sh
 ```
 
-打印样式会自动隐藏导航、页脚和按钮，按 A4 单页排版输出。
+PDF 右上角已启用一寸证件照。照片文件为 `Orz/static/images/resume-photo.png`，
+在 YAML 的 `person.photo` 中引用：
+
+```yaml
+person:
+  photo: /images/resume-photo.png
+```
+
+替换照片时，保持文件名不变或同步修改 `person.photo`，然后重新生成简历资源。
 
 ## 图标
 
@@ -296,6 +349,9 @@ SITE_URL=https://example.com/ ./scripts/build_site.sh
 | 修改姓名、简介、技术栈 | `Orz/config.toml` 的 `[params.home]` |
 | 增删首页精选产品 | `Orz/data/products.yaml` |
 | 增删产品全览内容 | `Orz/data/showcase.yaml` |
+| 修改简历内容 | `Orz/data/resumes/<profile-id>.yaml` |
+| 新增其他人的简历 | 新增 YAML 档案 + 带 `resumeProfile` 的页面，见 `docs/resume-data.md` |
+| 校验简历数据 | `python3 scripts/validate_resumes.py` |
 | 同步 GitHub 产品候选 | `python3 scripts/sync_github_products.py` |
 | 修改顶部菜单 / 社交链接 | `Orz/config.toml` 的 `[menu.main]`、`[params.socialIcons]` |
 | 修改整体视觉与组件 | `Orz/assets/css/extended/custom.css` |
@@ -307,6 +363,7 @@ SITE_URL=https://example.com/ ./scripts/build_site.sh
 
 - 主题通过 Git submodule 引入；自定义样式和模板都放在项目目录中，升级主题不会丢失。
 - 首页与产品全览页均为数据驱动，内容维护在 `Orz/data/` 与 `Orz/content/`。
+- 简历内容与渲染样式分离：每个档案一个 YAML，通过 `schemaVersion`、JSON Schema 和校验脚本保证可演进。
 - 站点使用系统字体栈，不依赖 Google Fonts，国内访问更稳定。
 - 深浅色主题由 PaperMod 提供，自定义组件使用 CSS 变量自动适配。
 - 站点构建无需 Node.js，产物为纯静态文件。

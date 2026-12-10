@@ -7,6 +7,7 @@ on:
     branches: ["main"]
     paths:
       - "Orz/**"
+      - "schemas/**"
       - "scripts/**"
       - ".gitmodules"
       - "publish_site.sh"
@@ -14,6 +15,7 @@ on:
   pull_request:
     paths:
       - "Orz/**"
+      - "schemas/**"
       - "scripts/**"
       - ".gitmodules"
       - "publish_site.sh"
@@ -48,6 +50,11 @@ jobs:
         with:
           hugo-version: ${{ env.HUGO_VERSION }}
           extended: true
+
+      - name: 校验简历数据
+        run: |
+          python3 -m pip install --quiet pyyaml jsonschema
+          python3 scripts/validate_resumes.py
 
       - name: 解析域名并构建
         env:

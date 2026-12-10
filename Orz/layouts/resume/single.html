@@ -1,92 +1,280 @@
 {{ define "main" }}
-{{ $r := hugo.Data.resume }}
+{{- $profileID := .Params.resumeProfile | default site.Params.resume.defaultProfile | default "wangzhizhou" -}}
+{{- $r := index hugo.Data.resumes $profileID -}}
+{{- if not $r -}}
+  {{- errorf "resume profile %q not found: expected data file Orz/data/resumes/%s.yaml" $profileID $profileID -}}
+{{- end -}}
+
+{{- $schemaVersion := int ($r.schemaVersion | default 0) -}}
+{{- if ne $schemaVersion 1 -}}
+  {{- errorf "resume profile %q uses unsupported schemaVersion %v; this template supports version 1" $profileID $r.schemaVersion -}}
+{{- end -}}
+
 <article class="resume-page">
-  <header class="resume-hero">
+  <p class="resume-print-only resume-print-title">简 历</p>
+
+  <header class="resume-hero{{ with $r.person.photo }} resume-hero--photo{{ end }}">
+    {{ with $r.person.photo }}
+      <img class="resume-photo" src="{{ . | relURL }}" alt="{{ $r.person.name }}">
+    {{ end }}
+
     <div class="resume-hero-top">
       <p class="section-eyebrow">RESUME / 简历</p>
-      {{ with $r.updated }}<span class="resume-updated">更新于 {{ . }}</span>{{ end }}
+      {{ with $r.updatedAt }}<span class="resume-updated">更新于 {{ . }}</span>{{ end }}
     </div>
 
-    <h1>{{ $r.name }}{{ with $r.alias }} <span>{{ . }}</span>{{ end }}</h1>
-    <p class="resume-role">{{ $r.role }}</p>
-    <p class="resume-summary">{{ $r.summary }}</p>
+    <h1>{{ $r.person.name }}{{ with $r.person.alias }} <span>{{ . }}</span>{{ end }}</h1>
 
     <div class="resume-actions">
       {{ if and $r.pdf (os.FileExists (printf "static%s" $r.pdf)) }}
-        <a class="btn btn-primary" href="{{ $r.pdf | relURL }}" download="{{ $r.pdfName | default "王志舟-简历.pdf" }}">下载 PDF</a>
+        {{ $pdfVersion := (os.Stat (printf "static%s" $r.pdf)).ModTime.Unix }}
+        <a class="btn btn-primary" href="{{ $r.pdf | relURL }}?v={{ $pdfVersion }}#zoom=100" target="_blank" rel="noopener">预览 PDF</a>
       {{ end }}
-      <button class="btn btn-ghost" type="button" onclick="window.print()">打印 / 导出 PDF</button>
       <a class="text-link" href="{{ "/products/" | absURL }}">产品全览 →</a>
     </div>
 
-    <ul class="resume-contact">
-      {{ range $r.links }}
-        {{ $isHTTP := hasPrefix .url "http" }}
-        {{ $isMail := hasPrefix .url "mailto" }}
-        <li>
-          <a href="{{ if or $isHTTP $isMail }}{{ .url }}{{ else }}{{ .url | absURL }}{{ end }}"{{ if $isHTTP }} target="_blank" rel="noopener"{{ end }}>{{ .label }}{{ if $isHTTP }} ↗{{ end }}</a>
-        </li>
-      {{ end }}
-    </ul>
+    {{ with $r.person.facts }}
+      <ul class="resume-facts resume-print-only">
+        {{ range . }}
+          <li><span>{{ .label }}</span>{{ .value }}</li>
+        {{ end }}
+      </ul>
+    {{ end }}
+
+    {{ with $r.contacts }}
+      <ul class="resume-contact resume-print-only">
+        {{ range . }}
+          <li>
+            {{ if .href }}
+              <a href="{{ .href | safeURL }}"{{ if hasPrefix .href "http" }} target="_blank" rel="noopener"{{ end }}><strong class="resume-contact-label">{{ .label }}</strong>：{{ .value }}</a>
+            {{ else }}
+              <span><strong class="resume-contact-label">{{ .label }}</strong>：{{ .value }}</span>
+            {{ end }}
+          </li>
+        {{ end }}
+      </ul>
+    {{ end }}
+
+    {{ with $r.links }}
+      <ul class="resume-links resume-print-only">
+        {{ range . }}
+          {{ $link := . }}
+          <li>
+            {{ with .href }}
+              <a href="{{ . | safeURL }}"{{ if hasPrefix . "http" }} target="_blank" rel="noopener"{{ end }}><span class="resume-link-label">{{ $link.label }}</span><span class="resume-print-url">{{ . }}</span>{{ if hasPrefix . "http" }}<span class="resume-link-arrow"> ↗</span>{{ end }}</a>
+            {{ end }}
+          </li>
+        {{ end }}
+      </ul>
+    {{ end }}
   </header>
 
-  <section class="resume-section">
-    <div class="resume-section-head">
-      <span>01</span>
-      <h2>技能</h2>
-    </div>
-    <div class="resume-skills">
-      {{ range $r.skills }}
-        <p class="resume-skill-label">{{ .label }}</p>
-        <div class="resume-skill-items">
-          {{ range .items }}<span>{{ . }}</span>{{ end }}
-        </div>
-      {{ end }}
-    </div>
-  </section>
+  {{- $profileNumber := 0 -}}
+  {{- $basicNumber := 0 -}}
+  {{- $intentNumber := 0 -}}
+  {{- $summaryNumber := 0 -}}
+  {{- if or $r.person.facts $r.contacts $r.links -}}
+    {{- $profileNumber = add $profileNumber 1 -}}
+    {{- $basicNumber = $profileNumber -}}
+  {{- end -}}
+  {{- if $r.person.jobTargets -}}
+    {{- $profileNumber = add $profileNumber 1 -}}
+    {{- $intentNumber = $profileNumber -}}
+  {{- end -}}
+  {{- if $r.person.summary -}}
+    {{- $profileNumber = add $profileNumber 1 -}}
+    {{- $summaryNumber = $profileNumber -}}
+  {{- end -}}
+  {{- $mainStart := add $profileNumber 1 -}}
 
-  <section class="resume-section">
-    <div class="resume-section-head">
-      <span>02</span>
-      <h2>项目经历</h2>
-    </div>
-    <div class="resume-projects">
-      {{ range $r.projects }}
-        <article class="resume-project">
-          <div class="resume-project-head">
-            <h3>{{ .name }}</h3>
-            <span class="resume-project-meta">{{ .meta }}</span>
-          </div>
-          <p>{{ .description }}</p>
-          {{ with .links }}
-            <div class="resume-project-links">
-              {{ range . }}
-                {{ $isHTTP := hasPrefix .url "http" }}
-                <a href="{{ .url }}"{{ if $isHTTP }} target="_blank" rel="noopener"{{ end }}>{{ .label }}{{ if $isHTTP }} ↗{{ end }}</a>
+  {{ if gt $basicNumber 0 }}
+    <section class="resume-section resume-web-only" id="resume-basic-info">
+      <div class="resume-section-head">
+        <span>{{ printf "%02d" $basicNumber }}</span>
+        <h2>基本信息</h2>
+      </div>
+      <div class="resume-basic-info">
+        {{ with $r.person.facts }}
+          <ul class="resume-facts">
+            {{ range . }}
+              <li><span>{{ .label }}</span>{{ .value }}</li>
+            {{ end }}
+          </ul>
+        {{ end }}
+        {{ with $r.contacts }}
+          <ul class="resume-contact">
+            {{ range . }}
+              <li>
+                {{ if .href }}
+                  <a href="{{ .href | safeURL }}"{{ if hasPrefix .href "http" }} target="_blank" rel="noopener"{{ end }}><strong class="resume-contact-label">{{ .label }}</strong>：{{ .value }}</a>
+                {{ else }}
+                  <span><strong class="resume-contact-label">{{ .label }}</strong>：{{ .value }}</span>
+                {{ end }}
+              </li>
+            {{ end }}
+          </ul>
+        {{ end }}
+        {{ with $r.links }}
+          <ul class="resume-links">
+            {{ range . }}
+              {{ $link := . }}
+              <li>
+                {{ with .href }}
+                  <a href="{{ . | safeURL }}"{{ if hasPrefix . "http" }} target="_blank" rel="noopener"{{ end }}><span class="resume-link-label">{{ $link.label }}</span>{{ if hasPrefix . "http" }}<span class="resume-link-arrow"> ↗</span>{{ end }}</a>
+                {{ end }}
+              </li>
+            {{ end }}
+          </ul>
+        {{ end }}
+      </div>
+    </section>
+  {{ end }}
+
+  {{ if gt $intentNumber 0 }}
+    <section class="resume-section resume-web-only" id="resume-intent">
+      <div class="resume-section-head">
+        <span>{{ printf "%02d" $intentNumber }}</span>
+        <h2>求职意向</h2>
+      </div>
+      <p class="resume-intent-text">{{ delimit $r.person.jobTargets " / " }}</p>
+    </section>
+  {{ end }}
+
+  {{ if gt $summaryNumber 0 }}
+    <section class="resume-section resume-web-only" id="resume-summary">
+      <div class="resume-section-head">
+        <span>{{ printf "%02d" $summaryNumber }}</span>
+        <h2>个人简介</h2>
+      </div>
+      <p class="resume-summary">{{ $r.person.summary }}</p>
+    </section>
+  {{ end }}
+
+  {{ with $r.person.jobTargets }}
+    <section class="resume-print-only resume-print-section">
+      <h2>求职意向</h2>
+      <p>{{ delimit . " / " }}</p>
+    </section>
+  {{ end }}
+
+  {{ with $r.person.summary }}
+    <section class="resume-print-only resume-print-section">
+      <h2>个人简介</h2>
+      <p>{{ . }}</p>
+    </section>
+  {{ end }}
+
+  {{ range $sectionIndex, $section := $r.sections }}
+    <section class="resume-section" id="resume-{{ $section.id }}">
+      <div class="resume-section-head">
+        <span>{{ printf "%02d" (add $sectionIndex $mainStart) }}</span>
+        <h2>{{ $section.title }}</h2>
+      </div>
+
+      {{ if eq $section.type "entries" }}
+        <div class="resume-entries{{ with $section.variant }} resume-entries--{{ . }}{{ end }}">
+          {{ range $section.entries }}
+            <article class="resume-entry">
+              <div class="resume-print-only resume-entry-print-head">
+                {{ with .period }}<span class="resume-entry-print-period">{{ . }}</span>{{ end }}
+                <strong class="resume-entry-print-title">{{ .title }}</strong>
+                {{ with .subtitle }}<span class="resume-entry-print-subtitle"> | {{ . }}</span>{{ end }}
+                {{ with .tags }}<p class="resume-entry-print-tags-inline">{{ delimit . " · " }}</p>{{ end }}
+              </div>
+
+              <div class="resume-entry-head">
+                <div class="resume-entry-heading">
+                  <h3>{{ .title }}</h3>
+                  {{ with .subtitle }}<p class="resume-entry-subtitle">{{ . }}</p>{{ end }}
+                </div>
+                {{ with .period }}<span class="resume-entry-period">{{ . }}</span>{{ end }}
+              </div>
+
+              {{ with .summary }}<p class="resume-entry-summary">{{ . }}</p>{{ end }}
+
+              {{ with .groups }}
+                <div class="resume-entry-groups">
+                  {{ range . }}
+                    <div class="resume-entry-group">
+                      {{ with .label }}<p class="resume-entry-group-label">{{ . }}</p>{{ end }}
+                      {{ with .text }}<p class="resume-entry-text">{{ . }}</p>{{ end }}
+                      {{ with .bullets }}
+                        <ul class="resume-bullets">
+                          {{ range . }}<li>{{ . }}</li>{{ end }}
+                        </ul>
+                      {{ end }}
+                      {{ with .tags }}
+                        <div class="resume-tags">
+                          {{ range . }}<span>{{ . }}</span>{{ end }}
+                        </div>
+                      {{ end }}
+                    </div>
+                  {{ end }}
+                </div>
               {{ end }}
+
+              {{ with .bullets }}
+                <ul class="resume-bullets">
+                  {{ range . }}<li>{{ . }}</li>{{ end }}
+                </ul>
+              {{ end }}
+
+              {{ with .tags }}
+                <div class="resume-tags">
+                  {{ range . }}<span>{{ . }}</span>{{ end }}
+                </div>
+              {{ end }}
+
+              {{ with .links }}
+                <div class="resume-entry-links">
+                  {{ range . }}
+                    {{ $link := . }}
+                    {{ with .href }}
+                      <a href="{{ . | safeURL }}"{{ if hasPrefix . "http" }} target="_blank" rel="noopener"{{ end }}><span class="resume-link-label">{{ $link.label }}</span><span class="resume-print-url">{{ . }}</span>{{ if hasPrefix . "http" }}<span class="resume-link-arrow"> ↗</span>{{ end }}</a>
+                    {{ end }}
+                  {{ end }}
+                </div>
+              {{ end }}
+            </article>
+          {{ end }}
+        </div>
+
+      {{ else if eq $section.type "groups" }}
+        <div class="resume-definitions">
+          {{ range $section.groups }}
+            <div class="resume-definition">
+              {{ with .label }}<p class="resume-definition-label">{{ . }}</p>{{ end }}
+              <div class="resume-definition-body">
+                {{ with .text }}<p class="resume-definition-text">{{ . }}</p>{{ end }}
+                {{ with .bullets }}
+                  <ul class="resume-bullets">
+                    {{ range . }}<li>{{ . }}</li>{{ end }}
+                  </ul>
+                {{ end }}
+                {{ with .tags }}
+                  <div class="resume-tags">
+                    {{ range . }}<span>{{ . }}</span>{{ end }}
+                  </div>
+                {{ end }}
+              </div>
             </div>
           {{ end }}
-        </article>
-      {{ end }}
-    </div>
-  </section>
+        </div>
 
-  <section class="resume-section">
-    <div class="resume-section-head">
-      <span>03</span>
-      <h2>开源与写作</h2>
-    </div>
-    <ul class="resume-writing">
-      {{ range $r.writing }}
-        <li>
-          <a href="{{ .url }}" target="_blank" rel="noopener">
-            <strong>{{ .name }}</strong>
-            <span>{{ .meta }}</span>
-            <i aria-hidden="true">↗</i>
-          </a>
-        </li>
+      {{ else if eq $section.type "bullets" }}
+        <ul class="resume-bullets resume-bullets--standalone">
+          {{ range $section.bullets }}<li>{{ . }}</li>{{ end }}
+        </ul>
+
+      {{ else if eq $section.type "prose" }}
+        <div class="resume-prose">
+          {{ range $section.paragraphs }}<p>{{ . }}</p>{{ end }}
+        </div>
+
+      {{ else }}
+        {{ warnf "resume profile %q section %q uses unsupported type %q" $profileID $section.id $section.type }}
       {{ end }}
-    </ul>
-  </section>
+    </section>
+  {{ end }}
 </article>
 {{ end }}

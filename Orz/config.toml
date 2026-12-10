@@ -42,6 +42,11 @@ pygmentsCodeFences = true
     theme_color = "#0f172a"
     msapplication_TileColor = "#0f172a"
 
+  # 简历数据位于 Orz/data/resumes/<profile>.yaml。
+  # 单个简历页可以在 front matter 中用 resumeProfile 覆盖这里指定的默认档案。
+  [params.resume]
+    defaultProfile = "wangzhizhou"
+
   [params.legal]
     icp = "京ICP备18007462号-2"
     icpLink = "https://beian.miit.gov.cn"
