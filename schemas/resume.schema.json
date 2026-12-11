@@ -309,6 +309,10 @@
         "label": {
           "type": "string"
         },
+        "fold": {
+          "type": "boolean",
+          "description": "为 true 时该分组在网页上渲染为折叠块，打印 PDF 时自动展开。适合技术方案等长细节。"
+        },
         "text": {
           "type": "string"
         },

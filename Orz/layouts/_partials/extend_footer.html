@@ -68,5 +68,22 @@
     });
 
     openGroup(window.location.hash);
+
+    // 打印 / 导出 PDF 时展开所有折叠段落，避免细节被漏印
+    function expandFolds() {
+      document.querySelectorAll("details.resume-fold").forEach(function (fold) {
+        fold.open = true;
+      });
+    }
+
+    window.addEventListener("beforeprint", expandFolds);
+    if (window.matchMedia) {
+      var printQuery = window.matchMedia("print");
+      var onChange = function (event) {
+        if (event.matches) expandFolds();
+      };
+      if (printQuery.addEventListener) printQuery.addEventListener("change", onChange);
+      else if (printQuery.addListener) printQuery.addListener(onChange);
+    }
   })();
 </script>

@@ -159,6 +159,13 @@ async function main() {
     });
     await sleep(600);
 
+    // 网页上折叠的细节必须在 PDF 中展开，否则技术方案会被漏印
+    await client.send("Runtime.evaluate", {
+      expression:
+        "document.querySelectorAll('details').forEach(function (d) { d.open = true; });",
+    });
+    await sleep(300);
+
     const { data } = await client.send("Page.printToPDF", {
       printBackground: true,
       preferCSSPageSize: true,

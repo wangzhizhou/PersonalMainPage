@@ -1311,6 +1311,22 @@ a {
   margin-top: 0;
 }
 
+/* 联系方式与链接合并为一行，避免单项链接独占一行显得空曠 */
+.resume-basic-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  margin-top: 12px;
+}
+
+.resume-basic-row .resume-contact,
+.resume-basic-row .resume-links {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 .resume-basic-info .resume-contact {
   margin-top: 18px;
   padding-top: 0;
@@ -1319,6 +1335,14 @@ a {
 
 .resume-basic-info .resume-links {
   margin-top: 10px;
+}
+
+.resume-basic-row .resume-contact {
+  margin-top: 0;
+}
+
+.resume-basic-row .resume-links {
+  margin-top: 0;
 }
 
 .resume-basic-info .resume-contact-label,
@@ -1521,6 +1545,129 @@ a {
 
 .resume-prose p:last-child {
   margin-bottom: 0;
+}
+
+/* 章节导航 */
+
+.resume-toc {
+  position: sticky;
+  top: var(--header-height, 60px);
+  z-index: 10;
+  margin: 20px 0 4px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--theme);
+}
+
+.resume-toc ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resume-toc a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  color: var(--secondary);
+  font-size: 13px;
+  line-height: 1.6;
+  text-decoration: none;
+}
+
+.resume-toc a:hover {
+  color: var(--primary);
+  background: var(--entry);
+}
+
+.resume-toc-number {
+  color: var(--accent);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.resume-toc-title {
+  white-space: nowrap;
+}
+
+.resume-section[id] {
+  scroll-margin-top: calc(var(--header-height, 60px) + 56px);
+}
+
+/* 渐进披露：折叠的技术细节 */
+
+.resume-fold {
+  padding: 0;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: transparent;
+}
+
+.resume-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  cursor: pointer;
+  color: var(--primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  list-style: none;
+}
+
+.resume-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.resume-fold > summary::before {
+  content: "+";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--border);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.resume-fold[open] > summary::before {
+  content: "−";
+}
+
+.resume-fold-hint {
+  margin-left: auto;
+  color: var(--secondary);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.resume-fold[open] > summary {
+  border-bottom: 1px dashed var(--border);
+}
+
+.resume-fold[open] > summary .resume-fold-hint {
+  visibility: hidden;
+}
+
+.resume-fold > summary:hover {
+  color: var(--accent);
+}
+
+.resume-fold > ul,
+.resume-fold > p,
+.resume-fold > div {
+  margin: 8px 12px 12px;
 }
 
 /* 仅在打印 / PDF 中使用的结构和内容 */
@@ -1840,6 +1987,16 @@ a {
     border-radius: 18px;
   }
 
+  .resume-toc {
+    position: static;
+    margin-top: 14px;
+  }
+
+  .resume-toc a {
+    padding: 4px 8px;
+    font-size: 12.5px;
+  }
+
   .resume-hero h1 {
     font-size: 34px;
   }
@@ -2025,7 +2182,7 @@ a {
 @media print {
   @page {
     size: A4;
-    margin: 16mm;
+    margin: 12mm 14mm;
     background: #ffffff;
   }
 
@@ -2049,7 +2206,7 @@ a {
     color: #111111 !important;
     font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB",
       "Noto Sans SC", "Source Han Sans SC", sans-serif;
-    font-size: 10.5pt;
+    font-size: 10pt;
     line-height: 1.45;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
@@ -2082,6 +2239,23 @@ a {
 
   .resume-print-only {
     display: block;
+  }
+
+  /* 折叠内容在 PDF 中必须完全展开：由打印前脚本设置 open，这里去掉折叠外观 */
+  details.resume-fold {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  details.resume-fold > summary {
+    display: none;
+  }
+
+  details.resume-fold > ul,
+  details.resume-fold > p,
+  details.resume-fold > div {
+    margin: 0;
   }
 
   .resume-print-title {
@@ -2164,8 +2338,8 @@ a {
     border: 0;
     list-style: none;
     color: #000000;
-    font-size: 10.5pt;
-    line-height: 1.55;
+    font-size: 10pt;
+    line-height: 1.44;
   }
 
   .resume-links {
@@ -2206,7 +2380,7 @@ a {
 
   .resume-section,
   .resume-print-section {
-    margin-top: 4.5mm;
+    margin-top: 3mm;
   }
 
   .resume-print-section {
@@ -2226,8 +2400,8 @@ a {
   .resume-print-section p {
     margin: 0.8mm 0 0;
     color: #111111;
-    font-size: 10.5pt;
-    line-height: 1.55;
+    font-size: 10pt;
+    line-height: 1.44;
   }
 
   .resume-section-head {
@@ -2247,7 +2421,7 @@ a {
   }
 
   .resume-entry {
-    margin: 3.2mm 0 0;
+    margin: 2.4mm 0 0;
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -2270,7 +2444,7 @@ a {
     display: block;
     margin: 0 0 1.2mm;
     color: #000000;
-    font-size: 10.6pt;
+    font-size: 10.2pt;
     font-weight: 400;
     line-height: 1.5;
     break-inside: avoid;
@@ -2299,7 +2473,7 @@ a {
 
   #resume-projects .resume-entry {
     counter-increment: project;
-    margin-top: 3.4mm;
+    margin-top: 2.2mm;
   }
 
   #resume-projects .resume-entry-print-head {
@@ -2323,8 +2497,8 @@ a {
   .resume-entry-summary {
     margin: 0 0 1.2mm;
     color: #111111;
-    font-size: 10.5pt;
-    line-height: 1.55;
+    font-size: 10pt;
+    line-height: 1.44;
   }
 
   .resume-entry-groups {
@@ -2339,9 +2513,9 @@ a {
   }
 
   .resume-entry-group-label {
-    margin: 1.2mm 0 0.4mm;
+    margin: 1mm 0 0.3mm;
     color: #000000;
-    font-size: 10.5pt;
+    font-size: 10pt;
     font-weight: 700;
     line-height: 1.5;
     break-after: avoid;
@@ -2350,8 +2524,8 @@ a {
   .resume-entry-text {
     margin: 0;
     color: #111111;
-    font-size: 10.5pt;
-    line-height: 1.55;
+    font-size: 10pt;
+    line-height: 1.44;
   }
 
   #resume-projects .resume-entry-group {
@@ -2361,7 +2535,7 @@ a {
   #resume-projects .resume-entry-group-label {
     display: inline;
     margin: 0;
-    font-size: 10.5pt;
+    font-size: 10pt;
   }
 
   #resume-projects .resume-entry-group-label::after {
@@ -2415,11 +2589,57 @@ a {
   }
 
   .resume-bullets--standalone {
-    font-size: 10.5pt;
+    font-size: 10pt;
   }
 
   #resume-skills .resume-bullets {
-    font-size: 10.2pt;
+    font-size: 9.8pt;
+  }
+
+  /* 技能与其他项目在 PDF 中压成单行，避免标签胶囊浪费版面 */
+  #resume-skills .resume-definition,
+  #resume-more-projects .resume-definition {
+    margin: 0 0 1mm;
+  }
+
+  #resume-skills .resume-definition-label,
+  #resume-more-projects .resume-definition-label {
+    display: inline;
+  }
+
+  #resume-skills .resume-definition-label::after,
+  #resume-more-projects .resume-definition-label::after {
+    content: "：";
+  }
+
+  #resume-skills .resume-definition-body,
+  #resume-more-projects .resume-definition-body {
+    display: inline;
+  }
+
+  #resume-skills .resume-definition-text,
+  #resume-more-projects .resume-definition-text {
+    display: inline;
+  }
+
+  #resume-skills .resume-tags {
+    display: inline !important;
+    margin: 0;
+  }
+
+  #resume-skills .resume-tags span {
+    display: inline;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    color: #111111;
+    font-size: 9.8pt;
+    line-height: 1.44;
+  }
+
+  #resume-skills .resume-tags span:not(:last-child)::after {
+    content: " · ";
+    color: #666666;
   }
 
   .resume-definitions {
@@ -2436,7 +2656,7 @@ a {
     margin: 0;
     padding: 0;
     color: #000000;
-    font-size: 10.5pt;
+    font-size: 10pt;
     font-weight: 700;
     line-height: 1.5;
     break-after: avoid;
@@ -2449,8 +2669,8 @@ a {
   .resume-definition-body p {
     margin: 0;
     color: #111111;
-    font-size: 10.2pt;
-    line-height: 1.55;
+    font-size: 9.8pt;
+    line-height: 1.44;
   }
 
   #resume-interests .resume-definition {
@@ -2472,8 +2692,8 @@ a {
   .resume-prose p {
     margin: 0 0 1.2mm;
     color: #111111;
-    font-size: 10.5pt;
-    line-height: 1.55;
+    font-size: 10pt;
+    line-height: 1.44;
   }
 
   .resume-prose p:last-child {

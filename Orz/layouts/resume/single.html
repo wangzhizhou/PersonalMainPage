@@ -25,6 +25,14 @@
 
     <h1>{{ $r.person.name }}{{ with $r.person.alias }} <span>{{ . }}</span>{{ end }}</h1>
 
+    {{ with $r.person.headline }}
+      <p class="resume-role resume-web-only">{{ . }}</p>
+    {{ end }}
+
+    {{ with $r.person.summary }}
+      <p class="resume-summary resume-web-only">{{ . }}</p>
+    {{ end }}
+
     <div class="resume-actions">
       {{ if and $r.pdf (os.FileExists (printf "static%s" $r.pdf)) }}
         {{ $pdfVersion := (os.Stat (printf "static%s" $r.pdf)).ModTime.Unix }}
@@ -69,23 +77,37 @@
     {{ end }}
   </header>
 
+  {{- /* 编号规则：基本信息（可选）固定为 01，章节从 $mainStart 开始 */ -}}
   {{- $profileNumber := 0 -}}
-  {{- $basicNumber := 0 -}}
-  {{- $intentNumber := 0 -}}
-  {{- $summaryNumber := 0 -}}
   {{- if or $r.person.facts $r.contacts $r.links -}}
     {{- $profileNumber = add $profileNumber 1 -}}
-    {{- $basicNumber = $profileNumber -}}
   {{- end -}}
-  {{- if $r.person.jobTargets -}}
-    {{- $profileNumber = add $profileNumber 1 -}}
-    {{- $intentNumber = $profileNumber -}}
-  {{- end -}}
-  {{- if $r.person.summary -}}
-    {{- $profileNumber = add $profileNumber 1 -}}
-    {{- $summaryNumber = $profileNumber -}}
-  {{- end -}}
+  {{- $basicNumber := $profileNumber -}}
   {{- $mainStart := add $profileNumber 1 -}}
+
+  {{/* 章节目录：顺序必须与下方渲染顺序一致，编号 = 索引 + 1 */ -}}
+  {{- $toc := slice -}}
+  {{- if gt $basicNumber 0 -}}
+    {{- $toc = $toc | append (dict "id" "resume-basic-info" "title" "基本信息") -}}
+  {{- end -}}
+  {{- range $r.sections -}}
+    {{- $toc = $toc | append (dict "id" (printf "resume-%s" .id) "title" .title) -}}
+  {{- end -}}
+
+  {{ if gt (len $toc) 1 }}
+    <nav class="resume-toc resume-web-only" aria-label="简历章节导航">
+      <ol>
+        {{ range $index, $item := $toc }}
+          <li>
+            <a href="#{{ $item.id }}">
+              <span class="resume-toc-number">{{ printf "%02d" (add $index 1) }}</span>
+              <span class="resume-toc-title">{{ $item.title }}</span>
+            </a>
+          </li>
+        {{ end }}
+      </ol>
+    </nav>
+  {{ end }}
 
   {{ if gt $basicNumber 0 }}
     <section class="resume-section resume-web-only" id="resume-basic-info">
@@ -101,6 +123,7 @@
             {{ end }}
           </ul>
         {{ end }}
+        <div class="resume-basic-row">
         {{ with $r.contacts }}
           <ul class="resume-contact">
             {{ range . }}
@@ -126,30 +149,12 @@
             {{ end }}
           </ul>
         {{ end }}
+        </div>
       </div>
     </section>
   {{ end }}
 
-  {{ if gt $intentNumber 0 }}
-    <section class="resume-section resume-web-only" id="resume-intent">
-      <div class="resume-section-head">
-        <span>{{ printf "%02d" $intentNumber }}</span>
-        <h2>求职意向</h2>
-      </div>
-      <p class="resume-intent-text">{{ delimit $r.person.jobTargets " / " }}</p>
-    </section>
-  {{ end }}
-
-  {{ if gt $summaryNumber 0 }}
-    <section class="resume-section resume-web-only" id="resume-summary">
-      <div class="resume-section-head">
-        <span>{{ printf "%02d" $summaryNumber }}</span>
-        <h2>个人简介</h2>
-      </div>
-      <p class="resume-summary">{{ $r.person.summary }}</p>
-    </section>
-  {{ end }}
-
+  {{/* 求职意向与个人简介在网页上由 Hero 展示，此处仅用于打印 */}}
   {{ with $r.person.jobTargets }}
     <section class="resume-print-only resume-print-section">
       <h2>求职意向</h2>
@@ -195,20 +200,40 @@
               {{ with .groups }}
                 <div class="resume-entry-groups">
                   {{ range . }}
-                    <div class="resume-entry-group">
-                      {{ with .label }}<p class="resume-entry-group-label">{{ . }}</p>{{ end }}
-                      {{ with .text }}<p class="resume-entry-text">{{ . }}</p>{{ end }}
-                      {{ with .bullets }}
-                        <ul class="resume-bullets">
-                          {{ range . }}<li>{{ . }}</li>{{ end }}
-                        </ul>
-                      {{ end }}
-                      {{ with .tags }}
-                        <div class="resume-tags">
-                          {{ range . }}<span>{{ . }}</span>{{ end }}
-                        </div>
-                      {{ end }}
-                    </div>
+                    {{ if .fold }}
+                      <details class="resume-entry-group resume-fold">
+                        <summary>
+                          <span class="resume-fold-label">{{ .label | default "详情" }}</span>
+                          <span class="resume-fold-hint">展开</span>
+                        </summary>
+                        {{ with .text }}<p class="resume-entry-text">{{ . }}</p>{{ end }}
+                        {{ with .bullets }}
+                          <ul class="resume-bullets">
+                            {{ range . }}<li>{{ . }}</li>{{ end }}
+                          </ul>
+                        {{ end }}
+                        {{ with .tags }}
+                          <div class="resume-tags">
+                            {{ range . }}<span>{{ . }}</span>{{ end }}
+                          </div>
+                        {{ end }}
+                      </details>
+                    {{ else }}
+                      <div class="resume-entry-group">
+                        {{ with .label }}<p class="resume-entry-group-label">{{ . }}</p>{{ end }}
+                        {{ with .text }}<p class="resume-entry-text">{{ . }}</p>{{ end }}
+                        {{ with .bullets }}
+                          <ul class="resume-bullets">
+                            {{ range . }}<li>{{ . }}</li>{{ end }}
+                          </ul>
+                        {{ end }}
+                        {{ with .tags }}
+                          <div class="resume-tags">
+                            {{ range . }}<span>{{ . }}</span>{{ end }}
+                          </div>
+                        {{ end }}
+                      </div>
+                    {{ end }}
                   {{ end }}
                 </div>
               {{ end }}
