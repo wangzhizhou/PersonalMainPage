@@ -18,8 +18,8 @@ updatedAt: "2026-12"
 person:
   name: 王志舟
   alias: Joker
-  # 一寸证件照，打印 PDF 时显示在右上角
-  photo: /images/resume-photo.png
+  # 与首页一致的头像，打印 PDF 时显示在右上角
+  photo: /images/avatar.jpg
   birthDate: "1991-08-25"
   hometown: 山西朔州
   education: 硕士研究生

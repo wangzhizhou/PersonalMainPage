@@ -2309,13 +2309,15 @@ a {
   .resume-photo {
     display: block;
     position: absolute;
-    top: 0;
+    top: 50%;
     right: 0;
-    /* 一寸比例 2.5 : 3.5，按版面等比缩小；底部与分隔线留 3.5mm 间隙 */
+    /* 沿用首页头像，但按一寸证件照比例 2.5 : 3.5 裁切显示 */
     width: 21mm;
     height: 29.4mm;
+    transform: translateY(-50%);
     border: 0;
     object-fit: cover;
+    object-position: 50% 42%;
   }
 
   .resume-hero h1 {

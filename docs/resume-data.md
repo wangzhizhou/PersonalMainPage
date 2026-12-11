@@ -58,7 +58,7 @@ person:                      # 姓名、求职方向、摘要、基本信息
   summary: ...
   jobTargets: [...]
   facts: [...]
-  photo: /images/resume-photo.png  # 可选，打印 PDF 时显示在右上角
+  photo: /images/avatar.jpg        # 可选，打印 PDF 时显示在右上角
 
 contacts: [...]              # 电话、邮箱等联系方式
 links: [...]                 # 个人应用、主页等外部链接
@@ -243,7 +243,7 @@ PDF 中的「时间 / 标题 / 副标题」三段之间**只用 CSS 的 `margin`
 因此**不要依赖折叠来删减 PDF 内容**——折叠只影响屏幕阅读顺序，不影响 PDF 版面。
 PDF 需要在 `@media print` 里单独控制取舍。
 `@page` 同时设置白色页面背景，确保 PDF 页边距本身也是不透明白色，而不是透明区域。
-照片通过 `person.photo` 控制；当前使用 `Orz/static/images/resume-photo.png` 一寸证件照，打印时按 2.5 : 3.5 等比缩放到 21 × 29.4mm，不填时 PDF 不显示照片。
+照片通过 `person.photo` 控制；当前与首页 Hero 共用 `Orz/static/images/avatar.jpg`，打印时按一寸比例 2.5 : 3.5 裁切为 21 × 29.4mm 并垂直居中，不填时 PDF 不显示照片。
 
 PDF 头部依次是：姓名 → `facts`（生日 / 学历 / 籍贯）与 `contacts`（电话 / 邮箱）合并的一行 → `person.summary`。
 `person.summary` 在打印样式中两端对齐，`max-width` 取的是上面那行联系方式的右边界，

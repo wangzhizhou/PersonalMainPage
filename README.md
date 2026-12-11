@@ -174,15 +174,15 @@ node scripts/generate_resume_pdf.mjs
 ./scripts/build_site.sh
 ```
 
-PDF 右上角已启用一寸证件照。照片文件为 `Orz/static/images/resume-photo.png`，
-在 YAML 的 `person.photo` 中引用：
+PDF 右上角显示头像，与首页 Hero 共用 `Orz/static/images/avatar.jpg`，在 YAML 的 `person.photo` 中引用：
 
 ```yaml
 person:
-  photo: /images/resume-photo.png
+  photo: /images/avatar.jpg
 ```
 
-替换照片时，保持文件名不变或同步修改 `person.photo`，然后重新生成简历资源。
+打印时按一寸证件照比例 2.5 : 3.5 裁切为 21 × 29.4mm、垂直居中，与左侧文字留 4mm 间距；
+替换照片时保持文件名不变或同步修改 `person.photo`，然后重新生成简历资源。
 
 ## 图标
 
