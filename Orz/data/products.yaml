@@ -1,6 +1,9 @@
 # 首页精选产品
 # 完整产品清单见 Orz/data/showcase.yaml 与 /products/ 页面。
 #
+# 收录标准：有独立产品页或上架渠道、版本号可查、仍在维护，且必须同时出现在 showcase.yaml 中。
+# 只有 featured: true 的条目会出现在首页；保持 3 或 6 个以填满三列网格。
+#
 # 字段说明：
 #   name        产品名称（必填）
 #   tagline     一句话介绍
@@ -28,38 +31,8 @@
   url: https://input.jokerhub.cn/
   icon: "keyboard"
   category: App
-  status: 持续更新
+  status: v1.4.3
   tags: ["macOS", "输入法", "Rust"]
-  featured: true
-
-- name: EasyWork
-  tagline: 一份配置搞定开发环境
-  description: 用一份 config.toml 安装并管理 Shell、Git、Vim、gh 与 AI 工具的跨平台开发环境配置器，Go 静态单二进制。
-  url: https://easywork.jokerhub.cn/
-  icon: "toolbox"
-  category: 工具
-  status: 持续更新
-  tags: ["Go", "CLI", "效率"]
-  featured: true
-
-- name: Puzzle Core
-  tagline: AI + Godot 自动化游戏生产
-  description: EasyGodot Game Factory 的试点游戏：3D 几何翻滚解谜，用一条可复现、可验证的流水线从关卡生成走到 Web 发布。
-  url: https://easyindie.github.io/EasyGodot/
-  icon: "dice-5"
-  category: 游戏
-  status: 在线试玩
-  tags: ["Godot", "GDScript", "AI"]
-  featured: true
-
-- name: OrzMC 2.0
-  tagline: 跨平台 Minecraft 启动与部署
-  description: 一条命令安装与启动的 Minecraft 客户端启动 / 服务端部署工具，多版本并存并自动托管 Java 运行时。
-  url: https://orzmc.github.io/OrzPythonMC/
-  icon: "blocks"
-  category: 工具
-  status: 持续更新
-  tags: ["Minecraft", "Python", "CLI"]
   featured: true
 
 - name: OrzMusic
@@ -68,26 +41,36 @@
   url: https://music.jokerhub.cn
   icon: "headphones"
   category: 站点
-  status: 在线服务
+  status: v0.1.7
   tags: ["Swift", "Vapor", "Web"]
   featured: true
 
-- name: JokerHub 博客
-  tagline: 记录学习、工作与生活
-  description: 长期维护的个人技术博客，写 Swift、iOS 开发以及日常折腾的各种经验与踩坑记录。
-  url: https://blog.jokerhub.cn
-  icon: "notebook-pen"
-  category: 站点
-  status: 持续更新
-  tags: ["MkDocs", "写作", "技术"]
-  featured: false
+- name: EasyBot
+  tagline: 统一多平台 IM 网关
+  description: Rust 编写的高性能 IM Gateway，把 Telegram、Discord、飞书、QQ、微信的 API 差异封装在统一接口之后，对外提供一致的 REST API 与 WebSocket。
+  url: https://github.com/EasyIndie/EasyBot/releases/latest
+  icon: "messages-square"
+  category: 服务
+  status: v0.0.51
+  tags: ["Rust", "IM Gateway", "WebSocket"]
+  featured: true
 
-- name: Vapor 教程
-  tagline: 用 Swift 写服务端
-  description: 一份关于 Vapor 框架的 Swift 服务端开发教程，从路由、数据库到部署，记录完整的实践过程。
-  url: https://vapor.jokerhub.cn
-  icon: "waves"
-  category: 内容
-  status: 在线阅读
-  tags: ["Swift", "Vapor", "后端"]
-  featured: false
+- name: OrzMC 2.0
+  tagline: 跨平台 Minecraft 启动与部署
+  description: 一条命令安装与启动的 Minecraft 客户端启动 / 服务端部署工具，多版本并存并自动托管 Java 运行时。
+  url: https://orzmc.github.io/OrzPythonMC/
+  icon: "blocks"
+  category: 工具
+  status: v2.18.2
+  tags: ["Minecraft", "Python", "CLI"]
+  featured: true
+
+- name: OrzTinyPNG
+  tagline: 命令行图片压缩与 AI 水印清理
+  description: 用 TinyPNG API 在终端压缩 PNG / JPG / WebP，并可无损剥离 C2PA、Exif / XMP 中的 AI 溯源标记，或重绘指定区域的可见水印。
+  url: https://pypi.org/project/OrzTinyPNG/
+  icon: "image-down"
+  category: 工具
+  status: 0.2.0
+  tags: ["Python", "CLI", "图片处理"]
+  featured: true

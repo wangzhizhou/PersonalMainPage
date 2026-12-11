@@ -8,15 +8,6 @@
     </h1>
     {{ with $home.status }}<p class="hero-status"><i></i>{{ . }}</p>{{ end }}
     <p class="hero-desc">{{ $home.description }}</p>
-
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="{{ "/products/" | relURL }}">查看产品</a>
-      <a class="btn btn-ghost" href="{{ "/resume/" | relURL }}">查看简历</a>
-    </div>
-
-    <div class="hero-social">
-      {{ partial "social_icons.html" (dict "align" "left") }}
-    </div>
   </div>
 
   <aside class="hero-card" aria-label="个人概览">
@@ -25,6 +16,5 @@
     {{ end }}
     <div class="hero-card-name">{{ $home.name }} <span>{{ $home.alias }}</span></div>
     <p class="hero-card-note">{{ $home.tagline }}</p>
-    <a class="hero-card-link" href="{{ "/products/" | relURL }}">浏览全部产品 →</a>
   </aside>
 </section>

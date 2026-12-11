@@ -28,7 +28,6 @@ pygmentsCodeFences = true
   ShowToc = true
   mainSections = ["post"]
   hideFooter = true
-  blogURL = "https://blog.jokerhub.cn"
 
   [params.label]
     text = "JokerHub"
@@ -47,20 +46,13 @@ pygmentsCodeFences = true
   [params.resume]
     defaultProfile = "wangzhizhou"
 
-  [params.legal]
-    icp = "京ICP备18007462号-2"
-    icpLink = "https://beian.miit.gov.cn"
-    police = "京公网安备 11010802035662号"
-    policeLink = "http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=11010802035662"
-    policeIcon = "/images/ghs.png"
-
   [params.home]
     eyebrow = "你好，我是"
     name = "王志舟"
     alias = "Joker"
-    status = "独立开发者 · iOS / Swift"
-    tagline = "全栈折腾 · Minecraft · Chiptune"
-    description = "白天写 Swift，晚上折腾服务器、博客和芯片音乐。"
+    status = "独立开发者"
+    tagline = "做客户端，也做工具与服务"
+    description = "约 10 年 Apple 平台客户端开发经验，长期从事 IM 多媒体框架、图片预览体系与 App 启动性能优化；现在以独立开发者身份做 macOS 工具、IM 网关与在线服务。"
     productsTitle = "精选产品"
     productsSubtitle = "几个最近在做的产品，完整清单见产品全览。"
     avatar = "/images/avatar.jpg"
@@ -93,12 +85,14 @@ pygmentsCodeFences = true
   url = "/products/"
   weight = 10
 
-[[menu.main]]
-  identifier = "blog"
-  name = "文章"
-  title = "文章"
-  url = "/post/"
-  weight = 20
+# 暂无文章时隐藏「文章」入口；首篇文章发布后取消下面两行注释，
+# 并把 Orz/content/post/_index.md 的 draft 改为 false。
+# [[menu.main]]
+#   identifier = "blog"
+#   name = "文章"
+#   title = "文章"
+#   url = "/post/"
+#   weight = 20
 
 [[menu.main]]
   identifier = "resume"
@@ -107,12 +101,7 @@ pygmentsCodeFences = true
   url = "/resume/"
   weight = 25
 
-[[menu.main]]
-  identifier = "about"
-  name = "关于"
-  title = "关于我"
-  url = "/about/"
-  weight = 30
+# 「关于」页已合并进首页 Hero（个人介绍、社交入口与联系方式），不再单独成页。
 
 [sitemap]
   changefreq = "monthly"

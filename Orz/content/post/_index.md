@@ -1,9 +1,9 @@
 ---
 title: "文章"
 date: 2020-02-29T00:21:10+08:00
-draft: false
+# 暂无文章，先不发布该栏目页；发布首篇时改为 false，
+# 并在 Orz/config.toml 中取消「文章」菜单项的注释。
+draft: true
 ---
 
 记录一些工作和生活中的体验和感悟。
-
-更多文章请访问 **[JokerHub 博客](https://blog.jokerhub.cn)**。

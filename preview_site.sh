@@ -92,8 +92,12 @@ elif [ "$HOST" != "127.0.0.1" ] && [ "$HOST" != "localhost" ]; then
   echo "    局域网: ${BASE_URL}"
 fi
 
+# --renderToMemory 必须保留：否则 hugo server 会把渲染结果写进 Orz/public，
+# 与 ./scripts/build_site.sh 的生产构建（--minify + 线上 baseURL）写同一目录。
+# 结果是本地预览直接服务生产的 public/ 文件，页面里所有链接都指向线上域名。
 hugo --source Orz server \
   --buildDrafts \
+  --renderToMemory \
   --port "${PORT}" \
   --bind "${HOST}" \
   --baseURL "${BASE_URL}" &

@@ -5,7 +5,6 @@
 站点使用 [Hugo](https://gohugo.io/) + [PaperMod](https://github.com/adityatelange/hugo-PaperMod) 构建，产品展示为主，博客为辅，最终以纯静态页面的形式部署在 GitHub Pages 上。
 
 - 线上域名：构建时自动读取仓库 **Settings → Pages** 的自定义域名；未配置时使用 `<owner>.github.io/<repo>/`
-- 备案信息：京ICP备18007462号-2
 
 ## 设计方向
 
@@ -19,12 +18,14 @@
 
 ## 页面结构
 
-- `/`：Hero 个人介绍、6 个精选产品、最近文章（有文章时出现）
-- `/products/`：产品与项目全览，按组织分组；默认展开第一组，功能详情再按产品折叠
+- `/`：Hero 个人介绍与个人信息卡、6 个精选产品、最近文章（有文章时出现）
+- `/products/`：产品与项目全览，只收录有独立产品页或发布渠道、仍在维护的项目，按组织分组
 - `/resume/`：网页简历，支持在线预览 PDF
-- `/about/`：个人简介与产品清单
-- `/post/`：文章列表（博客为辅）
+- `/post/`：文章列表（暂无文章，栏目已暂不发布，菜单入口已隐藏）
 - `/404.html`：自定义 404 页面
+
+顶部导航与页脚保持一致的三段式结构：左侧品牌，右侧导航链接 + 社交／邮件图标。
+社交图标来自 `config.toml` 的 `[[params.socialIcons]]`，改一处即可同时生效。
 
 ## 目录说明
 
@@ -33,10 +34,9 @@
 ├── Orz/                          # Hugo 站点根目录
 │   ├── config.toml               # 站点配置（PaperMod 参数、菜单、社交链接）
 │   ├── content/                  # 页面内容（Markdown）
-│   │   ├── about.md              # 关于我
 │   │   ├── resume.md             # 简历页入口（type: resume）
 │   │   ├── products/_index.md    # 产品全览页内容
-│   │   └── post/_index.md        # 文章索引
+│   │   └── post/_index.md        # 文章索引（暂无文章，draft: true）
 │   ├── data/
 │   │   ├── products.yaml         # 首页精选产品数据
 │   │   ├── resumes/              # 简历数据（每人一个 YAML 档案）
@@ -57,7 +57,7 @@
 │   │       └── products/         # 产品全览卡片
 │   ├── static/
 │   │   ├── icons/                # Lucide 图标许可证
-│   │   ├── images/               # 头像、favicon、备案图标
+│   │   ├── images/               # 头像、favicon
 │   │   └── resume/               # 简历 PDF
 │   └── themes/PaperMod/          # 主题子模块，不要直接修改
 ├── scripts/
@@ -101,6 +101,11 @@ LAN=1 ./preview_site.sh
 ```
 
 预览地址：<http://localhost:1313>
+
+**注意**：不要直接用 `hugo server` 预览，也不要在预览运行期间让它和 `./scripts/build_site.sh` 写同一目录。
+`build_site.sh` 会以线上域名和 `--minify` 重建 `Orz/public`；若预览进程也在写同一目录，
+浏览器会直接拿到生产构建的 HTML，页面里所有链接都指向线上站，看起来就像「本地预览跳到了线上」。
+`preview_site.sh` 已默认加上 `--renderToMemory`，渲染结果只存在内存中，不会写 `Orz/public`。
 
 启用局域网预览后，脚本会自动检测本机局域网 IP 并输出访问地址，例如
 `http://192.168.0.35:1313/`。如果手机无法访问，检查 macOS 防火墙是否允许 Hugo
@@ -223,15 +228,18 @@ Orz/assets/css/extended/custom.css
 常用设计变量在文件顶部：
 
 ```css
---main-width: 1120px;
+--page-width: 1120px;   /* 全站页面宽度：导航、页脚、各页面共用 */
 --accent: #c81e3a;
 --theme: #f7f8fa;
 --entry: #ffffff;
 ```
 
-修改主题变量即可整体调整主色、背景和内容宽度。
+修改主题变量即可整体调整主色、背景和内容宽度。`--nav-width` 与 `--main-width`
+都引用 `--page-width`，不要在模板或组件里另写死宽度，否则切换页面时内容边缘会错位。
+文章页（`/post/*`）的页面框架与其它页对齐，标题与正文另外限制在 `46em` 以保持可读行宽。
 
-页脚使用 `Orz/layouts/_partials/extend_footer.html` 自定义，PaperMod 默认页脚通过 `hideFooter = true` 关闭；备案信息维护在 `Orz/config.toml` 的 `[params.legal]`。
+页脚使用 `Orz/layouts/_partials/extend_footer.html` 自定义，PaperMod 默认页脚通过 `hideFooter = true` 关闭。
+站点部署在 GitHub Pages（非中国大陆服务器），因此不展示 ICP 备案信息。
 
 ## 维护产品展示
 
@@ -357,7 +365,7 @@ SITE_URL=https://example.com/ ./scripts/build_site.sh
 | 修改整体视觉与组件 | `Orz/assets/css/extended/custom.css` |
 | 修改域名 | GitHub **Settings → Pages → Custom domain**；构建时自动读取，无需改代码 |
 | 临时覆盖域名 | `SITE_URL=https://example.com/ ./scripts/build_site.sh` |
-| 修改页脚 / 备案信息 | `Orz/layouts/_partials/extend_footer.html` 与 `Orz/config.toml` 的 `[params.legal]` |
+| 修改页脚 | `Orz/layouts/_partials/extend_footer.html` |
 
 ## 技术说明
 
