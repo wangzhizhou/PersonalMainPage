@@ -1,0 +1,5 @@
+{{- /* 行内文本渲染：先做 HTML 转义，再把 **强调** 转成 <strong>。
+   简历数据是纯文本，用这个轻量语法给关键数字／结论加重，
+   不要在 YAML 里直接写 HTML。 */ -}}
+{{- $t := . | htmlEscape -}}
+{{- $t | replaceRE `\*\*(.+?)\*\*` "<strong>$1</strong>" | safeHTML -}}

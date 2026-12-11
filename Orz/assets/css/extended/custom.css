@@ -2252,7 +2252,24 @@ a {
     background: transparent;
   }
 
+  /* 折叠分组在 PDF 中展开，但标签要保留：否则「技术方案」这类小标题会整段丢失 */
   details.resume-fold > summary {
+    display: inline;
+    padding: 0;
+    color: #000000;
+    font-size: 10pt;
+    font-weight: 700;
+    cursor: auto;
+    list-style: none;
+  }
+
+  details.resume-fold > summary::before,
+  details.resume-fold[open] > summary::before {
+    display: none !important;
+    content: none;
+  }
+
+  details.resume-fold > summary .resume-fold-hint {
     display: none;
   }
 
@@ -2284,7 +2301,9 @@ a {
   }
 
   .resume-hero--photo {
-    padding-right: 30mm;
+    padding-right: 25mm;
+    /* 文字块比头像矮时，靠 min-height 保证分隔线落在头像下方并留出间隙 */
+    min-height: 33mm;
   }
 
   .resume-photo {
@@ -2292,8 +2311,9 @@ a {
     position: absolute;
     top: 0;
     right: 0;
-    width: 25mm;
-    height: 35mm;
+    /* 一寸比例 2.5 : 3.5，按版面等比缩小；底部与分隔线留 3.5mm 间隙 */
+    width: 21mm;
+    height: 29.4mm;
     border: 0;
     object-fit: cover;
   }
@@ -2311,12 +2331,13 @@ a {
     display: none;
   }
 
+  /* 生日 / 学历 / 籍贯 + 电话 / 邮箱合并成一行 */
   .resume-facts {
-    display: block;
-    margin: 2mm 0 0;
+    display: inline;
+    margin: 0;
     padding: 0;
     color: #000000;
-    font-size: 12pt;
+    font-size: 11pt;
     line-height: 1.5;
   }
 
@@ -2334,27 +2355,51 @@ a {
     content: "\00a0\00a0";
   }
 
-  .resume-contact,
-  .resume-links {
-    display: block;
-    margin: 3.5mm 0 0;
+  .resume-contact {
+    display: inline;
+    margin: 0;
     padding: 0;
     border: 0;
     list-style: none;
     color: #000000;
-    font-size: 10pt;
-    line-height: 1.44;
+    font-size: 11pt;
+    line-height: 1.5;
   }
 
-  .resume-links {
-    margin-top: 0;
-    font-size: 10pt;
+  /* 与 facts 之间保留一个换行前的间隔 */
+  .resume-contact::before {
+    content: "\00a0\00a0";
   }
 
-  .resume-contact li,
-  .resume-links li {
-    display: block;
+  .resume-contact li {
+    display: inline;
     margin: 0;
+  }
+
+  .resume-contact li:not(:last-child)::after {
+    content: "\00a0\00a0";
+  }
+
+  /* 电话 / 邮箱内容自带识别度，印刷版不再标注前缀 */
+  .resume-contact-label {
+    display: none;
+  }
+
+  /* 个人简介进头部，与「生日 / 电话 / 邮箱」同处一栏，不再单独成节。
+     max-width 取的是上面那行联系方式的右边界（449.9pt - 左边距 39.8pt），
+     联系方式长度变化时需要同步；两端对齐让段落形成整齐的矩形。 */
+  .resume-print-summary {
+    max-width: 410pt;
+    margin: 2.2mm 0 0;
+    color: #111111;
+    font-size: 9.8pt;
+    line-height: 1.5;
+    text-align: justify;
+  }
+
+  /* 印刷版不放 GitHub / 外部链接：联系方式一行足够，也不再占一整行 */
+  .resume-links {
+    display: none !important;
   }
 
   .resume-contact a,
@@ -2384,7 +2429,7 @@ a {
 
   .resume-section,
   .resume-print-section {
-    margin-top: 3mm;
+    margin-top: 4.2mm;
   }
 
   .resume-print-section {
@@ -2433,6 +2478,11 @@ a {
     break-inside: auto;
   }
 
+  .resume-entries--compact {
+    /* 网页上靠顶部分隔线区分紧凑列表，PDF 里有章节标题就足够了 */
+    border-top: 0;
+  }
+
   .resume-entries--compact .resume-entry {
     display: block;
     margin: 1mm 0 0;
@@ -2456,19 +2506,105 @@ a {
   }
 
   .resume-entry-print-period {
-    margin-right: 1.2mm;
+    /* 日期列固定宽度：字体数字是比例宽度（1 比 0 窄），
+       不固定列宽时多条记录的学校 / 公司名会左右错位 */
+    display: inline-block;
+    /* 用 min-width 而不是 width：万一日期更长会自动撑开，避免压到后面的文字 */
+    min-width: 93pt;
+    white-space: nowrap;
+    margin-right: 2.4mm;
+    color: #555555;
   }
 
   .resume-entry-print-title {
+    font-weight: 600;
+  }
+
+  /* 角色 / 来源改用「固定间距 + 灰度」区分，不再用竖线：
+     全角「）」等标点自带宽尾隙，竖线两侧的视觉间距会被拉成 2:1 */
+  .resume-entry-print-subtitle {
+    margin-left: 2mm;
+    color: #555555;
     font-weight: 400;
   }
 
-  .resume-entry-print-subtitle {
-    font-weight: 400;
+  /* 教育背景与工作经历统一字级：学校名不应比公司名更醒目 */
+  #resume-education .resume-entry-print-head {
+    font-size: 9.8pt;
   }
 
   #resume-experience .resume-entry-print-head {
-    font-size: 9.6pt;
+    margin-bottom: 1.4mm;
+    font-size: 9.8pt;
+  }
+
+  #resume-experience .resume-entry-print-title {
+    font-weight: 700;
+  }
+
+  #resume-experience .resume-entry-print-subtitle {
+    color: #444444;
+    font-size: 9pt;
+  }
+
+  /* 工作经历按时间线排版：一条竖线 + 每家公司在线上一个节点。
+     竖线用 ::before 单独画，起点对齐首个节点圆心、终点收在列表末尾，
+     不会像 border-left 那样在第一个节点上方多出一截。 */
+  #resume-experience .resume-entries {
+    position: relative;
+    margin-left: 1.4mm;
+    padding: 1.2mm 0 0 4.2mm;
+  }
+
+  #resume-experience .resume-entries::before {
+    content: "";
+    position: absolute;
+    left: -0.35pt;
+    top: 3.8mm;
+    bottom: 0.6mm;
+    width: 0.7pt;
+    background: #d0d0d0;
+  }
+
+  #resume-experience .resume-entry {
+    position: relative;
+    margin: 3.4mm 0 0;
+  }
+
+  #resume-experience .resume-entry:first-child {
+    margin-top: 0;
+  }
+
+  #resume-experience .resume-entry::before {
+    content: "";
+    position: absolute;
+    /* 圆心落在竖线上，纵向与首行文字中线对齐 */
+    left: -4.2mm;
+    top: 1.6mm;
+    width: 2mm;
+    height: 2mm;
+    margin-left: -1mm;
+    border: 0.6pt solid #8c8c8c;
+    border-radius: 50%;
+    background: #ffffff;
+  }
+
+  /* 业务线与其它经历左对齐，只靠字重和要点级的缩进表示层级 */
+  #resume-experience .resume-entry-groups {
+    margin-top: 0.6mm;
+    padding-left: 0;
+  }
+
+  #resume-experience .resume-entry-group-label {
+    margin: 1.6mm 0 0.4mm;
+    color: #333333;
+    font-size: 9.4pt;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  #resume-experience .resume-entry-group:first-child .resume-entry-group-label {
+    margin-top: 0.4mm;
   }
 
   #resume-projects .resume-entries {
@@ -2477,7 +2613,7 @@ a {
 
   #resume-projects .resume-entry {
     counter-increment: project;
-    margin-top: 2.2mm;
+    margin-top: 3mm;
   }
 
   #resume-projects .resume-entry-print-head {
@@ -2492,10 +2628,6 @@ a {
   #resume-projects .resume-entry-print-head::before {
     content: counter(project) ". ";
     font-weight: 700;
-  }
-
-  #resume-education .resume-entry-print-period {
-    margin-right: 1mm;
   }
 
   .resume-entry-summary {
@@ -2563,7 +2695,7 @@ a {
 
   .resume-bullets li {
     position: relative;
-    margin: 0.35mm 0;
+    margin: 0.5mm 0;
     padding-left: 1.25em;
     break-inside: avoid;
   }
@@ -2576,24 +2708,26 @@ a {
   }
 
   #resume-experience .resume-bullets {
-    padding-left: 1.75em;
-    list-style: decimal;
-  }
-
-  #resume-experience .resume-bullets li {
     padding-left: 0;
-  }
-
-  #resume-experience .resume-bullets li::before {
-    content: none;
-  }
-
-  #resume-experience .resume-bullets li::marker {
-    color: #111111;
+    font-size: 9.6pt;
   }
 
   .resume-bullets--standalone {
     font-size: 10pt;
+  }
+
+  /* 技能整块不跨页，避免标题加一行留在上一页末尾 */
+  #resume-skills {
+    break-inside: avoid;
+  }
+
+  /* 数据里用 **…** 标记的重点：印刷版统一纯黑加粗 */
+  .resume-print-summary strong,
+  .resume-entry-summary strong,
+  .resume-entry-text strong,
+  .resume-bullets strong {
+    color: #000000;
+    font-weight: 700;
   }
 
   #resume-skills .resume-bullets {
@@ -2708,11 +2842,9 @@ a {
     display: none !important;
   }
 
+  /* 项目技术标签与「专业技能」矩阵重复，PDF 中不再输出 */
   .resume-entry-print-tags-inline {
-    margin: 0.8mm 0 0;
-    color: #555555;
-    font-size: 9pt;
-    line-height: 1.4;
+    display: none;
   }
 
   .resume-entry-links {

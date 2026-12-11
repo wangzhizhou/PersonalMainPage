@@ -30,7 +30,7 @@
     {{ end }}
 
     {{ with $r.person.summary }}
-      <p class="resume-summary resume-web-only">{{ . }}</p>
+      <p class="resume-summary resume-web-only">{{ partial "inline-md.html" . }}</p>
     {{ end }}
 
     <div class="resume-actions">
@@ -50,17 +50,22 @@
     {{ end }}
 
     {{ with $r.contacts }}
+      {{- /* 打印版把「电话 / 邮箱」并入上面一行，前缀收进 .resume-contact-label 便于整段隐藏 */ -}}
       <ul class="resume-contact resume-print-only">
         {{ range . }}
           <li>
             {{ if .href }}
-              <a href="{{ .href | safeURL }}"{{ if hasPrefix .href "http" }} target="_blank" rel="noopener"{{ end }}><strong class="resume-contact-label">{{ .label }}</strong>：{{ .value }}</a>
+              <a href="{{ .href | safeURL }}"{{ if hasPrefix .href "http" }} target="_blank" rel="noopener"{{ end }}><strong class="resume-contact-label">{{ .label }}：</strong>{{ .value }}</a>
             {{ else }}
-              <span><strong class="resume-contact-label">{{ .label }}</strong>：{{ .value }}</span>
+              <span><strong class="resume-contact-label">{{ .label }}：</strong>{{ .value }}</span>
             {{ end }}
           </li>
         {{ end }}
       </ul>
+    {{ end }}
+
+    {{ with $r.person.summary }}
+      <p class="resume-print-only resume-print-summary">{{ partial "inline-md.html" . }}</p>
     {{ end }}
 
     {{ with $r.links }}
@@ -154,18 +159,11 @@
     </section>
   {{ end }}
 
-  {{/* 求职意向与个人简介在网页上由 Hero 展示，此处仅用于打印 */}}
+  {{/* 网页上个人简介与求职意向都在 Hero 展示；打印时简介进头部，求职意向单独成节 */}}
   {{ with $r.person.jobTargets }}
     <section class="resume-print-only resume-print-section">
       <h2>求职意向</h2>
       <p>{{ delimit . " / " }}</p>
-    </section>
-  {{ end }}
-
-  {{ with $r.person.summary }}
-    <section class="resume-print-only resume-print-section">
-      <h2>个人简介</h2>
-      <p>{{ . }}</p>
     </section>
   {{ end }}
 
@@ -180,12 +178,9 @@
         <div class="resume-entries{{ with $section.variant }} resume-entries--{{ . }}{{ end }}">
           {{ range $section.entries }}
             <article class="resume-entry">
-              <div class="resume-print-only resume-entry-print-head">
-                {{ with .period }}<span class="resume-entry-print-period">{{ . }}</span>{{ end }}
-                <strong class="resume-entry-print-title">{{ .title }}</strong>
-                {{ with .subtitle }}<span class="resume-entry-print-subtitle"> | {{ . }}</span>{{ end }}
-                {{ with .tags }}<p class="resume-entry-print-tags-inline">{{ delimit . " · " }}</p>{{ end }}
-              </div>
+              {{- /* 行内不要有换行／空格：段落之间的间距只由 CSS margin 控制，
+                     避免空白字符与全角标点自带的尾隙叠加导致视觉间距不均 */ -}}
+              <div class="resume-print-only resume-entry-print-head">{{ with .period }}<span class="resume-entry-print-period">{{ . }}</span>{{ end }}<strong class="resume-entry-print-title">{{ .title }}</strong>{{ with .subtitle }}<span class="resume-entry-print-subtitle">{{ . }}</span>{{ end }}{{ with .tags }}<p class="resume-entry-print-tags-inline">{{ delimit . " · " }}</p>{{ end }}</div>
 
               <div class="resume-entry-head">
                 <div class="resume-entry-heading">
@@ -195,7 +190,7 @@
                 {{ with .period }}<span class="resume-entry-period">{{ . }}</span>{{ end }}
               </div>
 
-              {{ with .summary }}<p class="resume-entry-summary">{{ . }}</p>{{ end }}
+              {{ with .summary }}<p class="resume-entry-summary">{{ partial "inline-md.html" . }}</p>{{ end }}
 
               {{ with .groups }}
                 <div class="resume-entry-groups">
@@ -203,13 +198,13 @@
                     {{ if .fold }}
                       <details class="resume-entry-group resume-fold">
                         <summary>
-                          <span class="resume-fold-label">{{ .label | default "详情" }}</span>
+                          <span class="resume-entry-group-label resume-fold-label">{{ .label | default "详情" }}</span>
                           <span class="resume-fold-hint">展开</span>
                         </summary>
-                        {{ with .text }}<p class="resume-entry-text">{{ . }}</p>{{ end }}
+                        {{ with .text }}<p class="resume-entry-text">{{ partial "inline-md.html" . }}</p>{{ end }}
                         {{ with .bullets }}
                           <ul class="resume-bullets">
-                            {{ range . }}<li>{{ . }}</li>{{ end }}
+                            {{ range . }}<li>{{ partial "inline-md.html" . }}</li>{{ end }}
                           </ul>
                         {{ end }}
                         {{ with .tags }}
@@ -221,10 +216,10 @@
                     {{ else }}
                       <div class="resume-entry-group">
                         {{ with .label }}<p class="resume-entry-group-label">{{ . }}</p>{{ end }}
-                        {{ with .text }}<p class="resume-entry-text">{{ . }}</p>{{ end }}
+                        {{ with .text }}<p class="resume-entry-text">{{ partial "inline-md.html" . }}</p>{{ end }}
                         {{ with .bullets }}
                           <ul class="resume-bullets">
-                            {{ range . }}<li>{{ . }}</li>{{ end }}
+                            {{ range . }}<li>{{ partial "inline-md.html" . }}</li>{{ end }}
                           </ul>
                         {{ end }}
                         {{ with .tags }}
@@ -240,7 +235,7 @@
 
               {{ with .bullets }}
                 <ul class="resume-bullets">
-                  {{ range . }}<li>{{ . }}</li>{{ end }}
+                  {{ range . }}<li>{{ partial "inline-md.html" . }}</li>{{ end }}
                 </ul>
               {{ end }}
 
@@ -270,10 +265,10 @@
             <div class="resume-definition">
               {{ with .label }}<p class="resume-definition-label">{{ . }}</p>{{ end }}
               <div class="resume-definition-body">
-                {{ with .text }}<p class="resume-definition-text">{{ . }}</p>{{ end }}
+                {{ with .text }}<p class="resume-definition-text">{{ partial "inline-md.html" . }}</p>{{ end }}
                 {{ with .bullets }}
                   <ul class="resume-bullets">
-                    {{ range . }}<li>{{ . }}</li>{{ end }}
+                    {{ range . }}<li>{{ partial "inline-md.html" . }}</li>{{ end }}
                   </ul>
                 {{ end }}
                 {{ with .tags }}
@@ -288,12 +283,12 @@
 
       {{ else if eq $section.type "bullets" }}
         <ul class="resume-bullets resume-bullets--standalone">
-          {{ range $section.bullets }}<li>{{ . }}</li>{{ end }}
+          {{ range $section.bullets }}<li>{{ partial "inline-md.html" . }}</li>{{ end }}
         </ul>
 
       {{ else if eq $section.type "prose" }}
         <div class="resume-prose">
-          {{ range $section.paragraphs }}<p>{{ . }}</p>{{ end }}
+          {{ range $section.paragraphs }}<p>{{ partial "inline-md.html" . }}</p>{{ end }}
         </div>
 
       {{ else }}
