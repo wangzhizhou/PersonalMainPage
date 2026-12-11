@@ -176,9 +176,16 @@ async function main() {
     await protectPdf(outFile);
 
     const relativeOut = path.relative(ROOT, outFile);
+    const sizeKB = fs.statSync(outFile).size / 1024;
     console.log(
-      `==> 已生成 PDF：${relativeOut.startsWith("..") ? outFile : relativeOut}`,
+      `==> 已生成 PDF：${relativeOut.startsWith("..") ? outFile : relativeOut}（${sizeKB.toFixed(0)} KB）`,
     );
+    if (sizeKB > 500) {
+      console.warn(
+        "    提示：PDF 超过 500 KB。常见原因是打印样式里新增了字号档位——" +
+          "Chrome 会按字号拆分字体子集，档位越多体积越大。",
+      );
+    }
     console.log(`    页面：${pageUrl}`);
     console.log(`    浏览器：${version.Browser || chromePath}`);
   } finally {

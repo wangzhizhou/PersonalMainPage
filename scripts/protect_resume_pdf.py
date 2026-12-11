@@ -52,6 +52,16 @@ def main() -> int:
         print(f"PDF 已加密且需要密码，无法设置权限：{pdf_path}", file=sys.stderr)
         return 1
 
+    # Chrome 打印出的 PDF 会按字号拆分字体子集，做一次真子集化能再省 10% 左右。
+    # 失败时忽略：subset 失败不应阻断整个生成流程。
+    before_kb = pdf_path.stat().st_size / 1024
+    try:
+        document.subset_fonts()
+    except Exception as error:  # pragma: no cover - 依赖字体表结构
+        print(f"    （字体子集化跳过：{error}）")
+
+    image_count = sum(len(page.get_images()) for page in document)
+
     temp_path = pdf_path.with_name(f".{pdf_path.stem}.protected{pdf_path.suffix}")
     document.save(
         temp_path,
@@ -64,7 +74,17 @@ def main() -> int:
     )
     document.close()
     temp_path.replace(pdf_path)
-    print(f"==> 已设置只读权限：{pdf_path.relative_to(ROOT)}")
+    after_kb = pdf_path.stat().st_size / 1024
+    print(
+        f"==> 已设置只读权限：{pdf_path.relative_to(ROOT)}"
+        f"（{before_kb:.0f} KB → {after_kb:.0f} KB，{image_count} 张图片）"
+    )
+    if image_count == 0:
+        print(
+            "    提示：PDF 里没有任何图片。若简历配置了 person.photo，"
+            "检查该 img 是否被加了 loading=\"lazy\"（打印前可能还没加载）或被样式隐藏。",
+            file=sys.stderr,
+        )
     return 0
 
 

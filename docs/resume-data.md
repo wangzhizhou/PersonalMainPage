@@ -243,6 +243,22 @@ PDF 中的「时间 / 标题 / 副标题」三段之间**只用 CSS 的 `margin`
 因此**不要依赖折叠来删减 PDF 内容**——折叠只影响屏幕阅读顺序，不影响 PDF 版面。
 PDF 需要在 `@media print` 里单独控制取舍。
 `@page` 同时设置白色页面背景，确保 PDF 页边距本身也是不透明白色，而不是透明区域。
+
+### 体积控制（打印样式）
+
+Chrome 导出 PDF 时会**按字号拆分字体子集**：同样的文字，用 1 个字号约 33 KB，用 10 个字号能到 240 KB。
+所以 `@media print` 里的字号档位要尽量少，当前控制在 5 档：`24pt`（姓名）、`13.5pt`（章节）、
+`12pt`（项目标题）、`9.6pt`（正文）、`9pt`（日期／角色）。新增字号前先想想能不能复用现有档位。
+
+字体方面有个取舍：macOS 上 `PingFang SC`、`Hiragino Sans GB` 是 TTC 集合，Chrome 无法子集化，
+会把每个字形输出成 Type3 字体程序（一份简历能多出 100+ 个 Type3、体积翻倍）；
+`Heiti SC` 可子集化为 Type0，PDF 能小 40%，但它只有 Light 字重，正文观感偏细。
+
+当前取**清晰度优先**，打印字体用 `PingFang SC`（Windows 回退 `Microsoft YaHei`、macOS 无 PingFang 时回退 `Heiti SC`）。
+若要更小的体积，把 `@media print` 里的 font-family 换成 `Heiti SC` 即可，其余样式无需改动。
+
+另外：打印用到的 `<img>` 不要加 `loading="lazy"`，否则 `printToPDF` 可能在图片加载完成前截图，
+PDF 里会缺图（`protect_resume_pdf.py` 会在图片数为 0 时给出提示）。
 照片通过 `person.photo` 控制；当前与首页 Hero 共用 `Orz/static/images/avatar.jpg`，打印时按一寸比例 2.5 : 3.5 裁切为 21 × 29.4mm 并垂直居中，不填时 PDF 不显示照片。
 
 PDF 头部依次是：姓名 → `facts`（生日 / 学历 / 籍贯）与 `contacts`（电话 / 邮箱）合并的一行 → `person.summary`。

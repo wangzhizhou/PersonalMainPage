@@ -12,7 +12,7 @@
 
   <aside class="hero-card" aria-label="个人概览">
     {{ with $home.avatar }}
-      <img class="hero-avatar" src="{{ . | relURL }}" alt="王志舟" width="120" height="120" />
+      <img class="hero-avatar" src="{{ . | relURL }}" alt="王志舟" width="120" height="120" fetchpriority="high" decoding="async" />
     {{ end }}
     <div class="hero-card-name">{{ $home.name }} <span>{{ $home.alias }}</span></div>
     <p class="hero-card-note">{{ $home.tagline }}</p>

@@ -2208,9 +2208,12 @@ a {
   body {
     background: #ffffff !important;
     color: #111111 !important;
-    font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB",
-      "Noto Sans SC", "Source Han Sans SC", sans-serif;
-    font-size: 10pt;
+    /* 用 PingFang：字形最清晰。代价是 macOS 的 PingFang 是 TTC 集合，
+       Chrome 无法子集化、会输出 Type3 字体，PDF 体积偏大（约 520 KB）。
+       若更看重体积，可换成 "Heiti SC"（约 330 KB，但只有 Light 字重，观感偏细）。 */
+    font-family: "PingFang SC", "Microsoft YaHei", "Heiti SC",
+      "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+    font-size: 9.6pt;
     line-height: 1.45;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
@@ -2253,11 +2256,14 @@ a {
   }
 
   /* 折叠分组在 PDF 中展开，但标签要保留：否则「技术方案」这类小标题会整段丢失 */
-  details.resume-fold > summary {
+  details.resume-fold > summary,
+  /* 展开态下网页样式会给 summary 加虚线底边，PDF 里要去掉 */
+  details.resume-fold[open] > summary {
     display: inline;
     padding: 0;
+    border-bottom: 0;
     color: #000000;
-    font-size: 10pt;
+    font-size: 9.6pt;
     font-weight: 700;
     cursor: auto;
     list-style: none;
@@ -2339,7 +2345,7 @@ a {
     margin: 0;
     padding: 0;
     color: #000000;
-    font-size: 11pt;
+    font-size: 9.6pt;
     line-height: 1.5;
   }
 
@@ -2364,7 +2370,7 @@ a {
     border: 0;
     list-style: none;
     color: #000000;
-    font-size: 11pt;
+    font-size: 9.6pt;
     line-height: 1.5;
   }
 
@@ -2394,7 +2400,7 @@ a {
     max-width: 410pt;
     margin: 2.2mm 0 0;
     color: #111111;
-    font-size: 9.8pt;
+    font-size: 9.6pt;
     line-height: 1.5;
     text-align: justify;
   }
@@ -2451,7 +2457,7 @@ a {
   .resume-print-section p {
     margin: 0.8mm 0 0;
     color: #111111;
-    font-size: 10pt;
+    font-size: 9.6pt;
     line-height: 1.44;
   }
 
@@ -2500,7 +2506,7 @@ a {
     display: block;
     margin: 0 0 1.2mm;
     color: #000000;
-    font-size: 10.2pt;
+    font-size: 9.6pt;
     font-weight: 400;
     line-height: 1.5;
     break-inside: avoid;
@@ -2527,17 +2533,19 @@ a {
   .resume-entry-print-subtitle {
     margin-left: 2mm;
     color: #555555;
+    /* 角色／来源比抬头再小一档，长公司名才不会折行 */
+    font-size: 9pt;
     font-weight: 400;
   }
 
   /* 教育背景与工作经历统一字级：学校名不应比公司名更醒目 */
   #resume-education .resume-entry-print-head {
-    font-size: 9.8pt;
+    font-size: 9.6pt;
   }
 
   #resume-experience .resume-entry-print-head {
     margin-bottom: 1.4mm;
-    font-size: 9.8pt;
+    font-size: 9.6pt;
   }
 
   #resume-experience .resume-entry-print-title {
@@ -2600,7 +2608,7 @@ a {
   #resume-experience .resume-entry-group-label {
     margin: 1.6mm 0 0.4mm;
     color: #333333;
-    font-size: 9.4pt;
+    font-size: 9.6pt;
     font-weight: 700;
     letter-spacing: 0.02em;
   }
@@ -2635,7 +2643,7 @@ a {
   .resume-entry-summary {
     margin: 0 0 1.2mm;
     color: #111111;
-    font-size: 10pt;
+    font-size: 9.6pt;
     line-height: 1.44;
   }
 
@@ -2653,7 +2661,7 @@ a {
   .resume-entry-group-label {
     margin: 1mm 0 0.3mm;
     color: #000000;
-    font-size: 10pt;
+    font-size: 9.6pt;
     font-weight: 700;
     line-height: 1.5;
     break-after: avoid;
@@ -2662,7 +2670,7 @@ a {
   .resume-entry-text {
     margin: 0;
     color: #111111;
-    font-size: 10pt;
+    font-size: 9.6pt;
     line-height: 1.44;
   }
 
@@ -2673,7 +2681,7 @@ a {
   #resume-projects .resume-entry-group-label {
     display: inline;
     margin: 0;
-    font-size: 10pt;
+    font-size: 9.6pt;
   }
 
   #resume-projects .resume-entry-group-label::after {
@@ -2715,7 +2723,7 @@ a {
   }
 
   .resume-bullets--standalone {
-    font-size: 10pt;
+    font-size: 9.6pt;
   }
 
   /* 技能整块不跨页，避免标题加一行留在上一页末尾 */
@@ -2733,7 +2741,7 @@ a {
   }
 
   #resume-skills .resume-bullets {
-    font-size: 9.8pt;
+    font-size: 9.6pt;
   }
 
   /* 技能与其他项目在 PDF 中压成单行，避免标签胶囊浪费版面 */
@@ -2773,7 +2781,7 @@ a {
     border: 0;
     border-radius: 0;
     color: #111111;
-    font-size: 9.8pt;
+    font-size: 9.6pt;
     line-height: 1.44;
   }
 
@@ -2796,7 +2804,7 @@ a {
     margin: 0;
     padding: 0;
     color: #000000;
-    font-size: 10pt;
+    font-size: 9.6pt;
     font-weight: 700;
     line-height: 1.5;
     break-after: avoid;
@@ -2809,7 +2817,7 @@ a {
   .resume-definition-body p {
     margin: 0;
     color: #111111;
-    font-size: 9.8pt;
+    font-size: 9.6pt;
     line-height: 1.44;
   }
 
@@ -2832,7 +2840,7 @@ a {
   .resume-prose p {
     margin: 0 0 1.2mm;
     color: #111111;
-    font-size: 10pt;
+    font-size: 9.6pt;
     line-height: 1.44;
   }
 
@@ -2851,7 +2859,7 @@ a {
 
   .resume-entry-links {
     margin-top: 1mm;
-    font-size: 9pt;
+    font-size: 9.6pt;
   }
 
   .resume-entry-links a {

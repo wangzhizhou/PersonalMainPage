@@ -15,7 +15,7 @@
 
   <header class="resume-hero{{ with $r.person.photo }} resume-hero--photo{{ end }}">
     {{ with $r.person.photo }}
-      <img class="resume-photo" src="{{ . | relURL }}" alt="{{ $r.person.name }}">
+      <img class="resume-photo" src="{{ . | relURL }}" alt="{{ $r.person.name }}" decoding="async">
     {{ end }}
 
     <div class="resume-hero-top">

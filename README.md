@@ -241,6 +241,33 @@ Orz/assets/css/extended/custom.css
 页脚使用 `Orz/layouts/_partials/extend_footer.html` 自定义，PaperMod 默认页脚通过 `hideFooter = true` 关闭。
 站点部署在 GitHub Pages（非中国大陆服务器），因此不展示 ICP 备案信息。
 
+## 性能预算
+
+各页面的首屏体积（gzip）与关键资源上限，改动后请对照检查：
+
+| 资源 | 当前 | 说明 |
+| --- | --- | --- |
+| 首页首屏 | ≈ 38 KB | HTML 5.0K + CSS 10.7K + 头像 22.8K |
+| 简历页首屏 | ≈ 20 KB | HTML 8.8K + CSS 10.7K |
+| 简历 PDF | 528 KB | 含嵌入字体与头像；换 `Heiti SC` 可降到约 330 KB（见 `docs/resume-data.md`） |
+
+约束：
+
+- **不加 Web 字体**：全站使用系统字体栈，避免额外请求与 FOUT。
+- **打印样式控制字号档位**：Chrome 按字号拆分字体子集，档位越多 PDF 越大（详见 `docs/resume-data.md`）。
+- **图片先压缩再入库**：头像 320×320 / JPEG q82，`apple-touch-icon` 128 色量化。
+- **不引入前端框架**：交互只用主题自带的少量内联 JS。
+
+生成后的体积可以在本地复核：
+
+```bash
+ls -lh Orz/public/resume/wangzhizhou-resume.pdf
+find Orz/public -name '*.css' -o -name '*.html' | xargs ls -l | sort -k5 -rn | head
+```
+
+> 站点托管在 GitHub Pages，境外线路在部分地区首字节就要 0.7–1.9 s。若需要国内提速，
+> 应在 DNS 层加 CDN（如 Cloudflare）或改用国内静态托管，这部分不在代码仓库内。
+
 ## 维护产品展示
 
 产品相关数据分两层：首页只展示精选产品，完整清单放在产品全览页。
