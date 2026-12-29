@@ -11,11 +11,11 @@
 <article class="portfolio-card {{ if eq $mode "home" }}product-card{{ else }}showcase-card{{ end }}"{{ with .groupID }} data-group="{{ . }}"{{ end }}>
   <div class="portfolio-card-top">
     <span class="portfolio-icon">{{ partial "icon" ($p.icon | default "package") }}</span>
-    <div class="portfolio-identity">
-      <h3>{{ $p.name }}</h3>
-      {{ with $group }}<p class="portfolio-org">{{ . }}</p>{{ end }}
-    </div>
     {{ with $p.status }}<span class="portfolio-status{{ if eq . "恢复验证中" }} portfolio-status-check{{ end }}">{{ . }}</span>{{ end }}
+  </div>
+  <div class="portfolio-identity">
+    <h3>{{ $p.name }}</h3>
+    {{ with $group }}<p class="portfolio-org">{{ . }}</p>{{ end }}
   </div>
   <p class="portfolio-summary">{{ $p.tagline }}</p>
   <div class="portfolio-tags">

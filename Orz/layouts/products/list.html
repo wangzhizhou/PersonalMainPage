@@ -2,6 +2,7 @@
 {{ $groups := hugo.Data.showcase.groups }}
 {{ $count := 0 }}{{ range $groups }}{{ $count = add $count (len .products) }}{{ end }}
 <section class="page-hero page-heading">
+  <p class="section-eyebrow">PRODUCTS</p>
   <h1>{{ .Title }}</h1>
   <div class="page-intro">{{ .Content }}</div>
   <p class="page-meta">{{ $count }} 个项目，{{ len $groups }} 个来源</p>
