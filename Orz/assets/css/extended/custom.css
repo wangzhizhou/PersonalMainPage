@@ -1328,50 +1328,6 @@ a {
   text-decoration: underline;
 }
 
-.resume-basic-info .resume-facts {
-  margin-top: 0;
-}
-
-/* 联系方式与链接合并为一行，避免单项链接独占一行显得空曠 */
-.resume-basic-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 24px;
-  margin-top: 12px;
-}
-
-.resume-basic-row .resume-contact,
-.resume-basic-row .resume-links {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.resume-basic-info .resume-contact {
-  margin-top: 18px;
-  padding-top: 0;
-  border-top: 0;
-}
-
-.resume-basic-info .resume-links {
-  margin-top: 10px;
-}
-
-.resume-basic-row .resume-contact {
-  margin-top: 0;
-}
-
-.resume-basic-row .resume-links {
-  margin-top: 0;
-}
-
-.resume-basic-info .resume-contact-label,
-.resume-basic-info .resume-link-label {
-  color: var(--primary);
-  font-weight: 600;
-}
-
 .resume-intent-text {
   margin: 0;
   color: var(--content);
@@ -3039,7 +2995,19 @@ a {
   .resume-hero h1 span { color: var(--accent); font-weight: 500; }
   .resume-role { color: var(--accent); margin-bottom: 12px; }
   .resume-summary { max-width: none; }
-  .resume-actions { margin-top: 20px; }
+  .resume-public-meta {
+    display: flex; align-items: center; flex-wrap: wrap; list-style: none;
+    color: var(--secondary); font-size: 13px; line-height: 1.5;
+    margin: 18px 0 0; padding: 0; gap: 6px 22px;
+  }
+  .resume-public-meta li, .resume-public-meta a {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 32px; min-width: 0;
+  }
+  .resume-public-meta a { color: var(--secondary); text-decoration: none; }
+  .resume-public-meta a:hover { color: var(--accent); text-decoration: underline; }
+  .resume-public-meta .icon { width: 16px; height: 16px; color: var(--accent); }
+  .resume-public-meta span { overflow-wrap: anywhere; }
+  .resume-actions { margin-top: 18px; }
   .resume-section { margin-top: 44px; }
   .resume-section-head { margin-bottom: 18px; }
   .resume-section-head h2 { font-size: 25px; }
@@ -3096,6 +3064,8 @@ a {
   .resume-updated { display: block; }
   .resume-hero h1 { font-size: 30px; }
   .resume-summary { font-size: 14px; line-height: 1.7; }
+  .resume-public-meta { margin-top: 14px; gap: 2px 17px; }
+  .resume-public-meta a { min-height: 44px; }
   .resume-section { margin-top: 32px; }
   .resume-section-head h2 { font-size: 22px; }
   .site-footer { margin-top: 36px; }

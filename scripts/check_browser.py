@@ -44,6 +44,18 @@ with sync_playwright() as p:
                     page.locator('.group-nav a[href="#all"]').click()
                     assert page.locator('.showcase-card:visible').count()==11
                     page.goto(base+path,wait_until='networkidle')
+                if name=='resume':
+                    assert page.locator('.resume-hero .resume-public-meta:visible').count()==1
+                    assert page.locator('.resume-public-meta li:visible').count()==3
+                    assert page.locator('section#resume-basic-info').count()==0
+                    assert page.locator('.resume-public-meta a[href^="mailto:"]:visible').count()==1
+                    assert page.locator('.resume-public-meta a[href*="github.com"]:visible').count()==1
+                    assert page.locator('.resume-toc a').count()==4
+                    assert page.locator('.resume-section-head span').first.inner_text()=='01'
+                    page.emulate_media(media='print')
+                    assert page.locator('.resume-public-meta:visible').count()==0
+                    assert page.locator('.resume-hero .resume-facts.resume-print-only:visible').count()==1
+                    page.emulate_media(media='screen')
                 # Force a paint after fonts settle; validate local font is loadable.
                 assert page.evaluate("""async () => { await document.fonts.load('400 16px JokerHub CJK','王志舟'); await document.fonts.ready; return document.fonts.check('400 16px JokerHub CJK','王志舟'); }""")
                 if width!=320: page.screenshot(path=str(out/f'{name}-{width}-{scheme}.png'),full_page=True)

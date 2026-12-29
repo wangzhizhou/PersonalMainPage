@@ -33,6 +33,26 @@
       <p class="resume-summary resume-web-only">{{ partial "inline-md.html" . }}</p>
     {{ end }}
 
+    {{ if or $r.person.facts $r.contacts $r.links }}
+      <ul class="resume-public-meta resume-web-only" id="resume-basic-info" aria-label="基本信息">
+        {{ range $r.person.facts }}
+          {{ with .value }}<li>{{ partial "icon" "book-open" }}<span>{{ . }}</span></li>{{ end }}
+        {{ end }}
+        {{ range $r.contacts }}
+          {{ if .value }}
+            <li>
+              {{ if .href }}<a href="{{ .href | safeURL }}"{{ if hasPrefix .href "http" }} target="_blank" rel="noopener"{{ end }}>{{ partial "icon" "mail" }}<span>{{ .value }}</span></a>
+              {{ else }}{{ partial "icon" "mail" }}<span>{{ .value }}</span>{{ end }}
+            </li>
+          {{ end }}
+        {{ end }}
+        {{ range $r.links }}
+          {{ $link := . }}
+          {{ with .href }}<li><a href="{{ . | safeURL }}"{{ if hasPrefix . "http" }} target="_blank" rel="noopener"{{ end }}>{{ partial "icon" (cond (eq $link.type "github") "github" "external-link") }}<span>{{ $link.label }}</span></a></li>{{ end }}
+        {{ end }}
+      </ul>
+    {{ end }}
+
     <div class="resume-actions">
       {{ if and $r.pdf (os.FileExists (printf "static%s" $r.pdf)) }}
         {{ $pdfVersion := (os.Stat (printf "static%s" $r.pdf)).ModTime.Unix }}
@@ -82,19 +102,8 @@
     {{ end }}
   </header>
 
-  {{- /* 编号规则：基本信息（可选）固定为 01，章节从 $mainStart 开始 */ -}}
-  {{- $profileNumber := 0 -}}
-  {{- if or $r.person.facts $r.contacts $r.links -}}
-    {{- $profileNumber = add $profileNumber 1 -}}
-  {{- end -}}
-  {{- $basicNumber := $profileNumber -}}
-  {{- $mainStart := add $profileNumber 1 -}}
-
-  {{/* 章节目录：顺序必须与下方渲染顺序一致，编号 = 索引 + 1 */ -}}
+  {{/* 章节目录：可见专业章节从 01 开始，个人信息已并入页头。 */}}
   {{- $toc := slice -}}
-  {{- if gt $basicNumber 0 -}}
-    {{- $toc = $toc | append (dict "id" "resume-basic-info" "title" "基本信息") -}}
-  {{- end -}}
   {{- range $r.sections -}}
     {{- $toc = $toc | append (dict "id" (printf "resume-%s" .id) "title" .title) -}}
   {{- end -}}
@@ -114,52 +123,7 @@
     </nav>
   {{ end }}
 
-  {{ if gt $basicNumber 0 }}
-    <section class="resume-section resume-web-only" id="resume-basic-info">
-      <div class="resume-section-head">
-        <span>{{ printf "%02d" $basicNumber }}</span>
-        <h2>基本信息</h2>
-      </div>
-      <div class="resume-basic-info">
-        {{ with $r.person.facts }}
-          <ul class="resume-facts">
-            {{ range . }}
-              <li><span>{{ .label }}</span>{{ .value }}</li>
-            {{ end }}
-          </ul>
-        {{ end }}
-        <div class="resume-basic-row">
-        {{ with $r.contacts }}
-          <ul class="resume-contact">
-            {{ range . }}
-              <li>
-                {{ if .href }}
-                  <a href="{{ .href | safeURL }}"{{ if hasPrefix .href "http" }} target="_blank" rel="noopener"{{ end }}><strong class="resume-contact-label">{{ .label }}</strong>：{{ .value }}</a>
-                {{ else }}
-                  <span><strong class="resume-contact-label">{{ .label }}</strong>：{{ .value }}</span>
-                {{ end }}
-              </li>
-            {{ end }}
-          </ul>
-        {{ end }}
-        {{ with $r.links }}
-          <ul class="resume-links">
-            {{ range . }}
-              {{ $link := . }}
-              <li>
-                {{ with .href }}
-                  <a href="{{ . | safeURL }}"{{ if hasPrefix . "http" }} target="_blank" rel="noopener"{{ end }}><span class="resume-link-label">{{ $link.label }}</span>{{ if hasPrefix . "http" }}<span class="resume-link-arrow">{{ partial "icon" "external-link" }}</span>{{ end }}</a>
-                {{ end }}
-              </li>
-            {{ end }}
-          </ul>
-        {{ end }}
-        </div>
-      </div>
-    </section>
-  {{ end }}
-
-  {{/* 网页上个人简介与求职意向都在 Hero 展示；打印时简介进头部，求职意向单独成节 */}}
+  {{/* 打印时简介进头部，求职意向单独成节 */}}
   {{ with $r.person.jobTargets }}
     <section class="resume-print-only resume-print-section">
       <h2>求职意向</h2>
@@ -170,7 +134,7 @@
   {{ range $sectionIndex, $section := $r.sections }}
     <section class="resume-section" id="resume-{{ $section.id }}">
       <div class="resume-section-head">
-        <span>{{ printf "%02d" (add $sectionIndex $mainStart) }}</span>
+        <span>{{ printf "%02d" (add $sectionIndex 1) }}</span>
         <h2>{{ $section.title }}</h2>
       </div>
 
