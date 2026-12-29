@@ -1,18 +1,39 @@
 {{ define "main" }}
 {{ $groups := hugo.Data.showcase.groups }}
 {{ $count := 0 }}{{ range $groups }}{{ $count = add $count (len .products) }}{{ end }}
-<section class="page-hero compact-page-hero">
-  <p class="section-eyebrow">PRODUCTS &amp; PROJECTS</p>
+<section class="page-hero page-heading">
   <h1>{{ .Title }}</h1>
   <div class="page-intro">{{ .Content }}</div>
-  <p class="page-meta">{{ len $groups }} 个来源 · {{ $count }} 个项目</p>
+  <p class="page-meta">{{ $count }} 个项目，{{ len $groups }} 个来源</p>
 </section>
-<nav class="group-nav" aria-label="项目分组">{{ range $groups }}<a href="#{{ .id }}">{{ partial "icon" .icon }} {{ .name }} <span>{{ len .products }}</span></a>{{ end }}</nav>
-{{ range $groups }}
-<section class="showcase-group showcase-v2" id="{{ .id }}">
-  <div class="showcase-v2-head"><div><h2 class="group-name">{{ .name }}</h2><p class="group-desc">{{ .description }}</p></div><a class="text-link" href="{{ .github }}" target="_blank" rel="noopener">GitHub ↗</a></div>
-  <div class="showcase-grid{{ if eq (len .products) 1 }} showcase-single{{ end }}">{{ range .products }}{{ partial "products/card" . }}{{ end }}</div>
-</section>
-{{ end }}
+<nav class="group-nav portfolio-filters" aria-label="项目分类">
+  <a href="#all" data-filter="all" aria-current="true">{{ partial "icon" "layout-grid" }}全部 <span>{{ $count }}</span></a>
+  {{ range $groups }}<a href="#{{ .id }}" data-filter="{{ .id }}">{{ partial "icon" .icon }} {{ .name }} <span>{{ len .products }}</span></a>{{ end }}
+</nav>
+<div class="portfolio-catalog" aria-label="项目列表">
+  {{ range $groups }}{{ $g := . }}{{ range .products }}
+    {{ partial "products/card" (dict "item" . "mode" "catalog" "group" $g.name "groupID" $g.id) }}
+  {{ end }}{{ end }}
+</div>
 <p class="page-note">最近核对：{{ hugo.Data.showcase.updated }}</p>
+<script>
+(function () {
+  const tabs = Array.from(document.querySelectorAll('.portfolio-filters a'));
+  const cards = Array.from(document.querySelectorAll('.portfolio-catalog .portfolio-card'));
+  function update() {
+    const hash = location.hash.substring(1);
+    const group = tabs.some(t => t.dataset.filter === hash) ? hash : 'all';
+    tabs.forEach(t => {
+      if (t.dataset.filter === group) t.setAttribute('aria-current', 'true');
+      else t.removeAttribute('aria-current');
+    });
+    cards.forEach(c => { c.hidden = group !== 'all' && c.dataset.group !== group; });
+    const active = tabs.find(t => t.dataset.filter === group);
+    if (active && active.offsetLeft < active.parentElement.scrollLeft)
+      active.parentElement.scrollLeft = active.offsetLeft;
+  }
+  window.addEventListener('hashchange', update);
+  update();
+})();
+</script>
 {{ end }}

@@ -14,9 +14,16 @@ class Page(HTMLParser):
     def __init__(self, path):
         super().__init__()
         self.tags = []
+        self.text = []
+        self.skip = 0
         self.feed(path.read_text())
     def handle_starttag(self, tag, attrs):
         self.tags.append((tag, dict(attrs)))
+        if tag in ("script", "style"): self.skip += 1
+    def handle_endtag(self, tag):
+        if tag in ("script", "style"): self.skip -= 1
+    def handle_data(self, data):
+        if not self.skip: self.text.append(data)
     def classes(self, name):
         return [a for _, a in self.tags if name in a.get('class','').split()]
 data = yaml.safe_load((ROOT/'Orz/data/showcase.yaml').read_text())
@@ -30,15 +37,17 @@ for p in items:
 for group in ('focus','representative'):
     ranks = sorted(p['rank'] for p in items if p.get('home') == group)
     assert ranks == [1,2,3], (group,ranks)
-pages = {f:Page(PUBLIC/f) for f in ('index.html','products/index.html','resume/index.html')}
+pages = {f:Page(PUBLIC/f) for f in ('index.html','products/index.html','resume/index.html','404.html')}
 assert len(pages['index.html'].classes('product-card')) == 6
 assert len(pages['products/index.html'].classes('showcase-card')) == len(items)
-assert len(pages['products/index.html'].classes('showcase-group')) == len(data['groups'])
+assert len([a for t,a in pages['products/index.html'].tags if t=='a' and a.get('data-filter')]) == len(data['groups'])+1
 canonical = next(a['href'] for t,a in pages['index.html'].tags if t=='link' and a.get('rel')=='canonical')
 base = urlsplit(canonical)
 for name,page in pages.items():
     assert sum(t=='h1' for t,a in page.tags) == 1, name
-    assert any(t=='meta' and a.get('property')=='og:image' for t,a in page.tags), name
+    assert not re.search(r'[\u2190-\u21ff\u2600-\u27bf\U0001f000-\U0001faff·©−]', ''.join(page.text)), name
+    if name != '404.html':
+        assert any(t=='meta' and a.get('property')=='og:image' for t,a in page.tags), name
     for tag,a in page.tags:
         url = a.get('src') if tag=='img' else a.get('href') if tag in ('a','link') else None
         if not url or url.startswith(('#','mailto:','data:')): continue
@@ -50,6 +59,11 @@ for name,page in pages.items():
         target = PUBLIC/path.lstrip('/')
         if target.is_dir():target=target/'index.html'
         assert target.is_file(), (name,url)
+from fontTools.ttLib import TTFont
+chars=set(ord(c) for page in pages.values() for c in ''.join(page.text) if 0x3000<=ord(c)<=0x9fff or 0xff00<=ord(c)<=0xffef)
+for weight in ('regular','bold'):
+    font=TTFont(PUBLIC/f'fonts/jokerhub-cjk-{weight}.woff2')
+    assert chars.issubset(set(font.getBestCmap())), weight
 resume=yaml.safe_load((ROOT/'Orz/data/resumes/wangzhizhou.yaml').read_text())
 assert not {'birthDate','hometown'} & resume['person'].keys()
 assert not any(c['type']=='phone' for c in resume['contacts'])

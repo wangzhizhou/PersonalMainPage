@@ -53,7 +53,7 @@ jobs:
 
       - name: 校验简历数据
         run: |
-          python3 -m pip install --quiet pyyaml jsonschema pymupdf playwright
+          python3 -m pip install --quiet pyyaml jsonschema pymupdf playwright fonttools brotli
           python3 scripts/validate_resumes.py
 
       - name: 解析域名并构建

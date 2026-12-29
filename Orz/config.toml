@@ -3,10 +3,10 @@
 baseURL = "/"
 defaultContentLanguage = "zh-cn"
 locale = "zh-CN"
-title = "王志舟 · JokerHub"
+title = "王志舟 JokerHub"
 theme = "PaperMod"
 copyright = "© 王志舟"
-enableEmoji = true
+enableEmoji = false
 enableRobotsTXT = true
 pygmentsUseClasses = true
 pygmentsCodeFences = true

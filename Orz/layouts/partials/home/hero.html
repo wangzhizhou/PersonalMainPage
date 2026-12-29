@@ -1,17 +1,14 @@
 {{- $home := site.Params.home -}}
-<section class="home-hero hero-v2">
-  <div class="hero-copy">
-    <p class="hero-eyebrow">JOKERHUB <span>·</span> {{ $home.tagline }}</p>
+<section class="home-hero hero-v3">
+  <div class="hero-identity">
+    <p class="hero-eyebrow">{{ $home.tagline }}</p>
     <h1 class="hero-title">{{ $home.name }} <span>{{ $home.alias }}</span></h1>
     <p class="hero-role">{{ $home.status }}</p>
-    <p class="hero-desc">{{ $home.description }}</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="#products">探索作品 ↓</a>
-      <a class="btn btn-ghost" href="{{ "resume/" | relURL }}">专业简历 →</a>
-    </div>
   </div>
-  <div class="hero-portrait">
-    {{ with $home.avatar }}<img src="{{ . | relURL }}" alt="{{ $home.name }}" width="128" height="128" fetchpriority="high" decoding="async">{{ end }}
-    <span>SWIFT · RUST · AI</span>
+  {{ with $home.avatar }}<img class="hero-portrait-image" src="{{ . | relURL }}" alt="{{ $home.name }}" width="128" height="128" fetchpriority="high" decoding="async">{{ end }}
+  <p class="hero-desc">{{ $home.description }}</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="#products">探索作品 {{ partial "icon" "arrow-down" }}</a>
+    <a class="btn btn-ghost" href="{{ "resume/" | relURL }}">{{ partial "icon" "file-text" }} 专业简历</a>
   </div>
 </section>

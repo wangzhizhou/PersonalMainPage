@@ -129,7 +129,7 @@ groups:
     - 客户端 / 服务端一版本一目录，多版本并存
     - 自动下载并托管 JRE，无需系统 Java
     - 服务端一键部署、EULA 处理与优雅关闭
-    - macOS / Linux / Windows × x86_64 / arm64
+    - macOS / Linux / Windows，支持 x86_64 / arm64
     tags:
     - Minecraft
     - Python
@@ -151,7 +151,7 @@ groups:
     description: 按区块活跃度进行选择性优化备份，支持合并重建。灾备安全基线正在验证，不能替代独立全量备份。
     features:
     - 选择性裁剪，支持强制加载保护
-    - 特定世界案例：18.6 GB → 2.2 GB（减少 88.3%，非无损）
+    - 特定世界案例：18.6 GB 降至 2.2 GB（减少 88.3%，非无损）
     - Java / Rust 双实现；合并重建不等同于精确时间点恢复
     tags:
     - Minecraft
@@ -202,7 +202,6 @@ groups:
   products:
   - name: EasySticker
     icon: image-down
-    image: images/products/easy-sticker.svg
     status: v0.4.1
     home: focus
     rank: 3
@@ -234,7 +233,7 @@ groups:
     features:
     - 五笔与拼音混合输入，无需切换模式
     - 默认离线、零遥测、无账号
-    - 原生 macOS 体验，Universal 包支持 macOS 13+
+    - 原生 macOS 体验，Universal 包支持 macOS 13 及以上
     - Rust 引擎，后续规划 Windows / Linux / 移动端
     tags:
     - macOS
@@ -251,7 +250,6 @@ groups:
     home: representative
     rank: 2
     repo: EasyIndie/EasyInputMethod
-    image: images/products/lampyris.png
     cta: 产品页
   - name: 谷蹬 EasyAPIClock
     icon: alarm-clock
@@ -283,9 +281,9 @@ groups:
     tagline: 统一多平台 IM 网关
     description: Rust 编写的高性能 IM Gateway，把 Telegram、Discord、飞书、QQ、微信的 API 差异封装在统一的 PlatformAdapter 之后，对外提供一致的 REST API 与 WebSocket。
     features:
-    - 五平台接入，统一 REST API 发送 + WebSocket 实时接收
+    - 五平台接入，统一 REST API 发送，WebSocket 实时接收
     - 进程外插件系统，ed25519 签名，无需重编译主程序
-    - tokio + axum 全异步，SQLite / PostgreSQL 双存储
+    - tokio 和 axum 全异步，SQLite / PostgreSQL 双存储
     - Prometheus 指标、配额限流、审计哈希链与 SBOM 签名发布
     tags:
     - Rust
@@ -300,5 +298,4 @@ groups:
     home: representative
     rank: 3
     repo: EasyIndie/EasyBot
-    image: images/products/easybot.png
     cta: 源码

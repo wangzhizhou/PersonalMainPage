@@ -1,13 +1,1 @@
-<article class="product-card{{ if eq .home "focus" }} product-card-focus{{ end }}">
-  <div class="product-card-top">
-    <span class="product-icon" aria-hidden="true">{{ with .image }}<img src="{{ . | relURL }}" width="46" height="46" alt="" decoding="async">{{ else }}{{ partial "icon" (.icon | default "package") }}{{ end }}</span>
-    {{ with .status }}<span class="product-status">{{ . }}</span>{{ end }}
-  </div>
-  <h3>{{ .name }}</h3>
-  <p class="product-tagline">{{ .tagline }}</p>
-  <div class="product-card-links">
-    {{ range where .links "primary" true }}<a href="{{ .url }}" target="_blank" rel="noopener" aria-label="{{ $.name }}：{{ .label }}">{{ .label }} <span aria-hidden="true">↗</span></a>{{ end }}
-    {{- $primary := index (where .links "primary" true) 0 -}}
-    {{ if eq $primary.label "源码" }}{{ range where .links "label" "最新版本" }}<a href="{{ .url }}" target="_blank" rel="noopener">版本 ↗</a>{{ end }}{{ else if .repo }}<a href="https://github.com/{{ .repo }}" target="_blank" rel="noopener" aria-label="{{ .name }} 源码">GitHub ↗</a>{{ end }}
-  </div>
-</article>
+{{ partial "portfolio/card" (dict "item" . "mode" "home" "group" .organization) }}

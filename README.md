@@ -9,7 +9,7 @@
 ## 设计方向
 
 - **产品优先**：首页突出个人定位、3 个重点产品、3 个代表作品与开源生态
-- **低信息密度**：产品页按组织直接展示，详细说明按需展开
+- **低信息密度**：产品页统一卡片网格，按组织筛选，详细说明按需展开
 - **博客为辅**：保留 `/post/` 文章入口，但不再是站点主结构
 - **简历托管**：`/resume/` 提供网页简历、PDF 下载与打印导出
 - **现代视觉**：PaperMod 提供顶部导航、深浅色切换、响应式布局和 SEO 基础
@@ -242,6 +242,12 @@ Orz/assets/css/extended/custom.css
 页脚使用 `Orz/layouts/_partials/extend_footer.html` 自定义，PaperMod 默认页脚通过 `hideFooter = true` 关闭。
 站点部署在 GitHub Pages（非中国大陆服务器），因此不展示 ICP 备案信息。
 
+## 统一视觉规范
+
+- 相同的红色强调、浅深色表面、间距和按钮圆角；首页、产品、简历与 404 使用同一套配色。
+- `layouts/partials/portfolio/card.html` 是首页及全览唯一产品卡片组件。所有导向和折叠状态使用 Lucide SVG，不使用装饰性字符或 emoji；C++、版本号等语义字符保留。
+- 正常系统中文字体优先；缺字时本地 OFL 字体子集回退。CI 检查字形覆盖、首页和全览卡片数、筛选、详情和不同视口。
+
 ## 性能预算
 
 各页面的首屏体积（gzip）与关键资源上限，改动后请对照检查：
@@ -254,7 +260,7 @@ Orz/assets/css/extended/custom.css
 
 约束：
 
-- **不加 Web 字体**：全站使用系统字体栈，避免额外请求与 FOUT。
+- **本机字体优先**：Noto CJK SC 的小型 WOFF2 子集仅作缺字回退，使用 SIL OFL，许可证见 `Orz/static/fonts/LICENSE.txt`。内容新增汉字时，构建后执行 `python3 scripts/subset_cjk_font.py` 并再次构建验证。
 - **打印样式控制字号档位**：Chrome 按字号拆分字体子集，档位越多 PDF 越大（详见 `docs/resume-data.md`）。
 - **图片先压缩再入库**：头像 320×320 / JPEG q82，`apple-touch-icon` 128 色量化。
 - **不引入前端框架**：交互只用主题自带的少量内联 JS。
@@ -271,9 +277,9 @@ find Orz/public -name '*.css' -o -name '*.html' | xargs ls -l | sort -k5 -rn | h
 
 ## 维护产品展示
 
-唯一数据源：`Orz/data/showcase.yaml`。全览展示全部产品；首页按每项的 `home: focus` / `representative` 和 `rank` 展示两组精选。每项必须有唯一的主链接（`primary: true`），可选 `image` 指向自有产品图标；无图标使用本地 Lucide。版本显示是最近核对的正式发行信息，不代表部署实例的版本。
+唯一数据源：`Orz/data/showcase.yaml`。全览展示全部产品；首页按每项的 `home: focus` / `representative` 和 `rank` 展示两组精选。每项必须有唯一的主链接（`primary: true`），所有界面及产品卡片使用本地 Lucide SVG（ISC / MIT），避免 emoji、字符箭头及混合图标。版本显示是最近核对的正式发行信息，不代表部署实例的版本。
 
-本地检查：`python3 scripts/check_site.py`（先构建，依赖 PyYAML、PyMuPDF）；`python3 scripts/check_product_releases.py` 仅报告版本漂移。PR CI 生成桌面与移动端预览，不部署。
+本地检查：`python3 scripts/check_site.py`（先构建，依赖 PyYAML、PyMuPDF、fonttools、Brotli）；`python3 scripts/check_product_releases.py` 仅报告版本漂移。PR CI 生成桌面与移动端预览，不部署。
 
 ### 同步 GitHub 产品清单
 
