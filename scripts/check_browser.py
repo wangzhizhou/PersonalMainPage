@@ -55,6 +55,12 @@ with sync_playwright() as p:
                     page.emulate_media(media='print')
                     assert page.locator('.resume-public-meta:visible').count()==0
                     assert page.locator('.resume-hero .resume-facts.resume-print-only:visible').count()==1
+                    meta=page.locator('.resume-print-meta:visible').bounding_box()
+                    degree=page.locator('.resume-print-meta .resume-facts li:visible').first.bounding_box()
+                    mail=page.locator('.resume-print-meta .resume-contact a:visible').first.bounding_box()
+                    assert abs(degree['x']-meta['x'])<2
+                    assert 0<=mail['x']-(degree['x']+degree['width'])<=24
+
                     page.emulate_media(media='screen')
                 # Force a paint after fonts settle; validate local font is loadable.
                 assert page.evaluate("""async () => { await document.fonts.load('400 16px JokerHub CJK','王志舟'); await document.fonts.ready; return document.fonts.check('400 16px JokerHub CJK','王志舟'); }""")

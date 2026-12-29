@@ -2295,9 +2295,12 @@ a {
     display: none;
   }
 
-  /* 生日 / 学历 / 籍贯 + 电话 / 邮箱合并成一行 */
-  .resume-facts {
-    display: inline;
+  /* 公开信息左对齐、自然紧排：不保留隐私字段的空白列。 */
+  .resume-print-meta {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 14pt;
     margin: 0;
     padding: 0;
     color: #000000;
@@ -2305,53 +2308,28 @@ a {
     line-height: 1.5;
   }
 
-  .resume-facts li {
-    display: inline;
-    margin: 0;
-    padding: 0;
-  }
-
-  .resume-facts li span {
-    display: none;
-  }
-
-  .resume-facts li:not(:last-child)::after {
-    content: "\00a0\00a0";
-  }
-
-  .resume-contact {
-    display: inline;
+  .resume-print-meta .resume-facts,
+  .resume-print-meta .resume-contact {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 14pt;
     margin: 0;
     padding: 0;
     border: 0;
     list-style: none;
-    color: #000000;
-    font-size: 9.6pt;
-    line-height: 1.5;
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
   }
 
-  /* 与 facts 之间保留一个换行前的间隔 */
-  .resume-contact::before {
-    content: "\00a0\00a0";
-  }
+  .resume-print-meta li { display: inline; margin: 0; padding: 0; }
+  .resume-print-meta .resume-facts span,
+  .resume-print-meta .resume-contact-label { display: none; }
+  .resume-print-meta .resume-contact::before,
+  .resume-print-meta li::after { content: none; }
 
-  .resume-contact li {
-    display: inline;
-    margin: 0;
-  }
-
-  .resume-contact li:not(:last-child)::after {
-    content: "\00a0\00a0";
-  }
-
-  /* 电话 / 邮箱内容自带识别度，印刷版不再标注前缀 */
-  .resume-contact-label {
-    display: none;
-  }
-
-  /* 个人简介进头部，与「生日 / 电话 / 邮箱」同处一栏，不再单独成节。
-     max-width 取的是上面那行联系方式的右边界（449.9pt - 左边距 39.8pt），
-     联系方式长度变化时需要同步；两端对齐让段落形成整齐的矩形。 */
+  /* 正文仍按头像与纸张边距确定阅读宽度，不随联系信息长度变化。 */
   .resume-print-summary {
     max-width: 410pt;
     margin: 2.2mm 0 0;

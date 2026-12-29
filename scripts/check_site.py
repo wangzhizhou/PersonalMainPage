@@ -71,6 +71,18 @@ html=(PUBLIC/'resume/index.html').read_text()
 assert 'tel:' not in html and not re.search(r'(?<!\d)1[3-9]\d{9}(?!\d)',html)
 pdf=fitz.open(PUBLIC/'resume/wangzhizhou-resume.pdf')
 assert len(pdf)==2 and pdf[0].get_images()
+# The public PDF must not merely redact fields while leaving their former slots.
+head=fitz.Rect(0,60,pdf[0].rect.width,125)
+degree=next(f['value'] for f in resume['person']['facts'] if f['label']=='学历')
+email=next(c for c in resume['contacts'] if c['type']=='email')
+name_box=pdf[0].search_for(resume['person']['name'],clip=head)
+degree_box=pdf[0].search_for(degree,clip=head)
+email_box=pdf[0].search_for(email['value'],clip=head)
+assert len(name_box)==len(degree_box)==len(email_box)==1
+assert abs(degree_box[0].x0-name_box[0].x0)<2
+assert 0 < email_box[0].x0-degree_box[0].x1 < 25
+assert any(l.get('uri')==email['href'] and l['from'].intersects(email_box[0]) for l in pdf[0].get_links())
+
 for p in pdf:
     assert not re.search(r'(?<!\d)1[3-9]\d{9}(?!\d)',p.get_text())
     assert not any(str(l.get('uri','')).startswith('tel:') for l in p.get_links())
