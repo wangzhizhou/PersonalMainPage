@@ -32,7 +32,15 @@
     if (active && active.offsetLeft < active.parentElement.scrollLeft)
       active.parentElement.scrollLeft = active.offsetLeft;
   }
+  tabs.forEach(t => t.addEventListener('click', function (event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    event.stopImmediatePropagation(); // filtering, not PaperMod anchor scrolling
+    history.pushState(null, '', t.getAttribute('href'));
+    update();
+  }));
   window.addEventListener('hashchange', update);
+  window.addEventListener('popstate', update);
   update();
 })();
 </script>
