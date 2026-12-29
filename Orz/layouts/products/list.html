@@ -1,54 +1,18 @@
 {{ define "main" }}
-{{ $data := hugo.Data.showcase }}
-{{ $groups := $data.groups }}
-{{ $productCount := 0 }}
-{{ range $groups }}
-  {{ $productCount = add $productCount (len .products) }}
-{{ end }}
-
-<section class="page-hero">
+{{ $groups := hugo.Data.showcase.groups }}
+{{ $count := 0 }}{{ range $groups }}{{ $count = add $count (len .products) }}{{ end }}
+<section class="page-hero compact-page-hero">
   <p class="section-eyebrow">PRODUCTS &amp; PROJECTS</p>
   <h1>{{ .Title }}</h1>
   <div class="page-intro">{{ .Content }}</div>
-  <p class="page-meta">{{ len $groups }} 个来源 · {{ $productCount }} 个项目</p>
+  <p class="page-meta">{{ len $groups }} 个来源 · {{ $count }} 个项目</p>
 </section>
-
-<nav class="group-nav" aria-label="项目分组">
-  {{ range $groups }}
-    <a href="#{{ .id }}">{{ partial "icon" .icon }} {{ .name }} <span>{{ len .products }}</span></a>
-  {{ end }}
-</nav>
-
-{{ range $index, $group := $groups }}
-  <details class="showcase-group" id="{{ .id }}"{{ if eq $index 0 }} open{{ end }}>
-    <summary class="group-head">
-      <span class="section-eyebrow group-eyebrow">{{ partial "icon" .icon }} @{{ .handle }}</span>
-      <h2 class="group-name">{{ .name }}</h2>
-      <span class="group-desc">{{ .description }}</span>
-      <span class="group-toggle">
-        <span>{{ len .products }} 个产品</span>
-        <span class="group-toggle-icon" aria-hidden="true"></span>
-      </span>
-    </summary>
-
-    <div class="group-body">
-      <div class="group-links">
-        {{ with .site }}
-          <a class="btn btn-ghost btn-sm" href="{{ . }}" target="_blank" rel="noopener">官网 ↗</a>
-        {{ end }}
-        {{ with .github }}
-          <a class="btn btn-ghost btn-sm" href="{{ . }}" target="_blank" rel="noopener">GitHub ↗</a>
-        {{ end }}
-      </div>
-
-      <div class="showcase-grid">
-        {{ range .products }}
-          {{ partial "products/card" . }}
-        {{ end }}
-      </div>
-    </div>
-  </details>
+<nav class="group-nav" aria-label="项目分组">{{ range $groups }}<a href="#{{ .id }}">{{ partial "icon" .icon }} {{ .name }} <span>{{ len .products }}</span></a>{{ end }}</nav>
+{{ range $groups }}
+<section class="showcase-group showcase-v2" id="{{ .id }}">
+  <div class="showcase-v2-head"><div><h2 class="group-name">{{ .name }}</h2><p class="group-desc">{{ .description }}</p></div><a class="text-link" href="{{ .github }}" target="_blank" rel="noopener">GitHub ↗</a></div>
+  <div class="showcase-grid{{ if eq (len .products) 1 }} showcase-single{{ end }}">{{ range .products }}{{ partial "products/card" . }}{{ end }}</div>
+</section>
 {{ end }}
-
-<p class="page-note">项目清单整理自 GitHub，最近同步：{{ $data.updated }}。部分产品页位于自定义域名，访问速度可能受网络环境影响。</p>
+<p class="page-note">最近核对：{{ hugo.Data.showcase.updated }}</p>
 {{ end }}

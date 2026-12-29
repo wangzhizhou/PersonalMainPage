@@ -2881,3 +2881,69 @@ a {
     text-decoration: none;
   }
 }
+
+/* JokerHub V2 · 作品优先，保持既有设计变量与简历打印样式 */
+.hero-v2 { grid-template-columns: minmax(0,1fr) auto; align-items: center; padding: 40px 44px; background: var(--entry); }
+.hero-v2::after { display: none; }
+.hero-v2 .hero-eyebrow { font-size: 12px; font-weight: 650; letter-spacing: .08em; }
+.hero-v2 .hero-eyebrow span { color: var(--accent); }
+.hero-v2 .hero-title { margin-bottom: 12px; }
+.hero-role { margin: 0 0 8px; font-size: 20px; font-weight: 650; color: var(--primary); }
+.hero-v2 .hero-desc { margin-bottom: 22px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.hero-portrait { display: grid; justify-items: center; gap: 14px; margin-right: 12px; }
+.hero-portrait img { width: 128px; height: 128px; border-radius: 30px; object-fit: cover; border: 1px solid var(--border); }
+.hero-portrait span { font-size: 11px; color: var(--secondary); letter-spacing: .12em; font-weight: 600; }
+#products { scroll-margin-top: calc(var(--header-height) + 24px); }
+.home-section { margin-top: 42px; }
+.product-card { min-height: 0; }
+.product-card-focus { border-top: 3px solid var(--accent); }
+.product-card .product-tagline { color: var(--content); font-size: 14px; font-weight: 450; }
+.product-icon img, .showcase-icon img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
+.product-card-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-top: 20px; margin-top: auto; }
+.product-card-links a { font-size: 13px; font-weight: 650; color: var(--primary); min-height: 34px; display: inline-flex; align-items: center; }
+.product-card-links a:first-child { color: var(--accent); }
+.product-card-links a:hover { text-decoration: underline; }
+.ecosystem-grid { display: grid; gap: 12px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.ecosystem-item { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 12px; align-items: center; min-height: 80px; padding: 15px; border: 1px solid var(--border); border-radius: 14px; background: var(--entry); }
+.ecosystem-item > span:first-child { color: var(--accent); }
+.ecosystem-item > span:last-child { color: var(--accent); }
+.ecosystem-item small { display: block; color: var(--secondary); font-size: 12px; line-height: 1.5; }
+.ecosystem-item:hover { border-color: var(--accent); }
+.compact-page-hero { padding: 25px 28px; background: var(--entry); }
+.compact-page-hero h1 { font-size: 38px; margin-bottom: 5px; }
+.compact-page-hero .page-meta { border: 0; margin-top: 10px; padding: 0; }
+.showcase-v2 { scroll-margin-top: calc(var(--header-height) + 88px); margin-top: 34px; }
+.showcase-v2-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 15px; }
+.showcase-v2-head .group-name { font-size: 23px; margin-bottom: 4px; }
+.showcase-v2-head .group-desc { margin: 0; }
+.showcase-single { grid-template-columns: minmax(0,1fr); }
+.showcase-single .showcase-card { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; gap: 8px 24px; }
+.showcase-single .showcase-card-head { grid-column: 1; }
+.showcase-single .showcase-tagline { grid-column: 1; margin-top: 0; }
+.showcase-single .showcase-tags { grid-column: 1; margin-top: 0; }
+.showcase-single .showcase-more { grid-column: 2; grid-row: 1/span 2; margin-top: 0; }
+.showcase-single .showcase-links { grid-column: 2; margin: 0; }
+.product-card a:focus-visible, .ecosystem-item:focus-visible, .hero-actions a:focus-visible, .group-nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 768px) {
+  .hero-v2 { padding: 24px; gap: 14px; grid-template-columns: minmax(0,1fr) auto; }
+  .hero-v2 .hero-title { font-size: clamp(28px, 7vw, 40px); }
+  .hero-role { font-size: 16px; }
+  .hero-portrait { margin: 0; align-self: start; }
+  .hero-portrait img { width: 76px; height: 76px; border-radius: 18px; }
+  .hero-portrait span { display: none; }
+  .hero-v2 .hero-actions { gap: 8px; }
+  .hero-v2 .btn { padding: 0 11px; min-height: 42px; font-size: 13px; }
+  .home-section { margin-top: 32px; }
+  .ecosystem-grid { grid-template-columns: 1fr; }
+  .compact-page-hero { padding: 22px; }
+  .compact-page-hero h1 { font-size: 29px; }
+  .showcase-single .showcase-card { display: flex; }
+  .showcase-single .showcase-card .showcase-links { margin-top: 14px; }
+}
+@media (max-width: 400px) {
+  .hero-v2 { grid-template-columns: minmax(0,1fr); position: relative; }
+  .hero-v2 .hero-copy { padding-right: 0; }
+  .hero-portrait { grid-row: 1; justify-self: start; }
+  .hero-v2 .hero-title { font-size: 35px; }
+}

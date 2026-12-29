@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Check product data, generated links, public-resume boundary and SEO."""
+import json
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlsplit, unquote
+import yaml
+import fitz
+
+ROOT = Path(__file__).resolve().parent.parent
+PUBLIC = ROOT / 'Orz/public'
+class Page(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.tags = []
+        self.feed(path.read_text())
+    def handle_starttag(self, tag, attrs):
+        self.tags.append((tag, dict(attrs)))
+    def classes(self, name):
+        return [a for _, a in self.tags if name in a.get('class','').split()]
+data = yaml.safe_load((ROOT/'Orz/data/showcase.yaml').read_text())
+items = [p for g in data['groups'] for p in g['products']]
+assert len({p['name'] for p in items}) == len(items)
+for p in items:
+    assert sum(bool(l.get('primary')) for l in p['links']) == 1, p['name']
+    assert all(urlsplit(l['url']).scheme == 'https' for l in p['links'])
+    if p.get('image'):
+        assert (ROOT/'Orz/static'/p['image']).is_file(), p['name']
+for group in ('focus','representative'):
+    ranks = sorted(p['rank'] for p in items if p.get('home') == group)
+    assert ranks == [1,2,3], (group,ranks)
+pages = {f:Page(PUBLIC/f) for f in ('index.html','products/index.html','resume/index.html')}
+assert len(pages['index.html'].classes('product-card')) == 6
+assert len(pages['products/index.html'].classes('showcase-card')) == len(items)
+assert len(pages['products/index.html'].classes('showcase-group')) == len(data['groups'])
+canonical = next(a['href'] for t,a in pages['index.html'].tags if t=='link' and a.get('rel')=='canonical')
+base = urlsplit(canonical)
+for name,page in pages.items():
+    assert sum(t=='h1' for t,a in page.tags) == 1, name
+    assert any(t=='meta' and a.get('property')=='og:image' for t,a in page.tags), name
+    for tag,a in page.tags:
+        url = a.get('src') if tag=='img' else a.get('href') if tag in ('a','link') else None
+        if not url or url.startswith(('#','mailto:','data:')): continue
+        u=urlsplit(url)
+        if u.scheme and u.scheme != 'https' or u.netloc and u.netloc!=base.netloc: continue
+        if not u.path: continue
+        path = unquote(u.path)
+        if base.path!='/' and path.startswith(base.path):path=path[len(base.path):]
+        target = PUBLIC/path.lstrip('/')
+        if target.is_dir():target=target/'index.html'
+        assert target.is_file(), (name,url)
+resume=yaml.safe_load((ROOT/'Orz/data/resumes/wangzhizhou.yaml').read_text())
+assert not {'birthDate','hometown'} & resume['person'].keys()
+assert not any(c['type']=='phone' for c in resume['contacts'])
+html=(PUBLIC/'resume/index.html').read_text()
+assert 'tel:' not in html and not re.search(r'(?<!\d)1[3-9]\d{9}(?!\d)',html)
+pdf=fitz.open(PUBLIC/'resume/wangzhizhou-resume.pdf')
+assert len(pdf)==2 and pdf[0].get_images()
+for p in pdf:
+    assert not re.search(r'(?<!\d)1[3-9]\d{9}(?!\d)',p.get_text())
+    assert not any(str(l.get('uri','')).startswith('tel:') for l in p.get_links())
+assert '"@type":"Person"' in (PUBLIC/'index.html').read_text()
+assert '"@type":"BlogPosting"' not in html
+print(f'Site verified: {len(items)} products, 6 highlights, {len(pages)} pages, public 2-page PDF')

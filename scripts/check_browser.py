@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Exercise the built static site at representative desktop/mobile sizes."""
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from pathlib import Path
+from threading import Thread
+import os
+import shutil
+from playwright.sync_api import sync_playwright
+
+root=Path(__file__).resolve().parent.parent
+out=root/'preview-evidence';out.mkdir(exist_ok=True)
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(root/'Orz/public')))
+Thread(target=server.serve_forever,daemon=True).start()
+base=f'http://127.0.0.1:{server.server_port}'
+chrome=shutil.which('google-chrome') or shutil.which('google-chrome-stable')
+with sync_playwright() as p:
+    browser=p.chromium.launch(**({'executable_path':chrome} if chrome else {}),args=['--no-sandbox'])
+    for width,height in ((1440,900),(390,844),(320,680)):
+        for scheme in ('light','dark') if width!=320 else ('light',):
+            context=browser.new_context(viewport={'width':width,'height':height},color_scheme=scheme,device_scale_factor=1)
+            page=context.new_page()
+            for name,path in [('home','/'),('products','/products/'),('resume','/resume/')]:
+                page.goto(base+path,wait_until='networkidle')
+                page.locator('h1').wait_for(state='visible')
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (name,width,scheme)
+                if name=='home':
+                    assert page.locator('.product-card').count()==6
+                    assert page.locator('.product-card img').evaluate_all('(imgs)=>imgs.every(i=>i.complete&&i.naturalWidth>0)')
+                if name=='products':
+                    assert page.locator('.showcase-card').count()==11
+                    page.locator('.group-nav a[href="#orzmc"]').click()
+                    assert page.evaluate('location.hash')=='#orzmc'
+                    page.goto(base+path,wait_until='networkidle')
+                if width!=320: page.screenshot(path=str(out/f'{name}-{width}-{scheme}.png'),full_page=True)
+            context.close()
+    browser.close()
+server.shutdown()
+print('Chromium desktop/mobile light/dark checks passed')

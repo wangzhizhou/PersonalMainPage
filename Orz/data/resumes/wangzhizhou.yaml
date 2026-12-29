@@ -20,8 +20,6 @@ person:
   alias: Joker
   # 与首页一致的头像，打印 PDF 时显示在右上角
   photo: /images/avatar.jpg
-  birthDate: "1991-08-25"
-  hometown: 山西朔州
   education: 硕士研究生
   yearsOfExperience: 约10年 iOS 开发经验
   headline: Apple 高级客户端开发工程师 / AI Native 客户端工程师
@@ -30,18 +28,10 @@ person:
     - AI Native 客户端工程师
   summary: 约 **10 年** Apple 平台客户端开发经验，主要负责 IM 多媒体消息框架、图片预览体系与 App 启动性能优化，具备客户端架构设计、通用 SDK 与工程效率建设经验；近年扩展到鸿蒙客户端与 Rust SDK 能力接入，当前在做 AI 工程基础设施与 AI Native 客户端的实践。
   facts:
-    - label: 出生日期
-      value: 1991年08月25日
     - label: 学历
       value: 硕士研究生
-    - label: 籍贯
-      value: 山西朔州
 
 contacts:
-  - type: phone
-    label: 电话
-    value: (+86) 15102272032
-    href: "tel:+8615102272032"
   - type: email
     label: 邮箱
     value: 824219521@qq.com

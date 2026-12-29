@@ -1,24 +1,21 @@
 {{ define "main" }}
 {{ partial "home/hero" . }}
-
-{{ with hugo.Data.products }}
-  <section class="home-section" id="products">
-    <div class="section-head">
-      <div>
-        <p class="section-eyebrow">PRODUCTS</p>
-        <h2>{{ $.Site.Params.home.productsTitle | default "精选产品" }}</h2>
-        <p class="section-subtitle">{{ $.Site.Params.home.productsSubtitle }}</p>
-      </div>
-      <a class="text-link" href="{{ "/products/" | relURL }}">全部产品 →</a>
-    </div>
-    <div class="product-grid">
-      {{ range where . "featured" true }}
-        {{ partial "home/product-card" . }}
-      {{ end }}
-    </div>
-  </section>
-{{ end }}
-
+{{ $products := slice }}
+{{ range hugo.Data.showcase.groups }}{{ range .products }}{{ $products = $products | append . }}{{ end }}{{ end }}
+<section class="home-section" id="products">
+  <div class="section-head"><div><p class="section-eyebrow">NOW BUILDING</p><h2>重点产品</h2></div><a class="text-link" href="{{ "products/" | relURL }}">全部作品 →</a></div>
+  <div class="product-grid">{{ range sort (where $products "home" "focus") "rank" }}{{ partial "home/product-card" . }}{{ end }}</div>
+</section>
+<section class="home-section">
+  <div class="section-head"><div><p class="section-eyebrow">SELECTED WORK</p><h2>代表作品</h2></div></div>
+  <div class="product-grid">{{ range sort (where $products "home" "representative") "rank" }}{{ partial "home/product-card" . }}{{ end }}</div>
+</section>
+<section class="home-section">
+  <div class="section-head"><div><p class="section-eyebrow">OPEN SOURCE</p><h2>开源生态</h2></div></div>
+  <div class="ecosystem-grid">
+    {{ range hugo.Data.showcase.groups }}{{ if ne .id "personal" }}<a class="ecosystem-item" href="{{ "products/" | relURL }}#{{ .id }}"><span>{{ partial "icon" .icon }}</span><div><strong>{{ .name }}</strong><small>{{ .description }}</small></div><span aria-hidden="true">→</span></a>{{ end }}{{ end }}
+  </div>
+</section>
 {{ $posts := where site.RegularPages "Type" "post" }}
 {{ if gt (len $posts) 0 }}
   <section class="home-section">
