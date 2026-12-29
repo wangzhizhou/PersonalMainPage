@@ -32,7 +32,7 @@
   </details>
   {{ end }}
   <div class="portfolio-actions">
-    <a class="portfolio-primary" href="{{ $primary.url }}" target="_blank" rel="noopener" aria-label="{{ $p.name }}：{{ $primary.label }}">{{ if eq $primary.label "源码" }}{{ partial "icon" "github" }}{{ end }}{{ $primary.label }} {{ partial "icon" "external-link" }}</a>
+    <a class="portfolio-primary" href="{{ $primary.url }}" target="_blank" rel="noopener" aria-label="{{ $p.name }}：{{ $primary.label }}">{{ $primary.label }} {{ partial "icon" "external-link" }}</a>
     {{ with $secondary.url }}<a class="portfolio-secondary" href="{{ . }}" target="_blank" rel="noopener" aria-label="{{ $p.name }}：{{ $secondary.label }}">{{ if eq $secondary.label "源码" }}{{ partial "icon" "github" }}{{ else }}{{ partial "icon" "external-link" }}{{ end }}{{ if eq $secondary.label "源码" }}GitHub{{ else }}{{ $secondary.label }}{{ end }}</a>{{ end }}
   </div>
 </article>

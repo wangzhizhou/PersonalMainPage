@@ -2955,7 +2955,7 @@ a {
     border-radius: 24px; box-shadow: var(--surface-shadow);
   }
   .hero-refined .hero-portrait-image { display: block; width: 148px; height: 148px; border-radius: 28px; object-fit: cover; margin: 0 0 12px; }
-  .hero-refined .hero-card-note { font-size: 14px; line-height: 1.45; margin: 0; }
+  .hero-refined .hero-card-note { align-self: center; font-size: 14px; line-height: 1.45; margin: 0; }
   .home-section { margin-top: 56px; }
   #products { scroll-margin-top: calc(var(--header-height) + 16px); }
   .section-head { align-items: flex-end; flex-direction: row; margin-bottom: 22px; gap: 12px; }
@@ -3045,6 +3045,7 @@ a {
   .resume-section-head h2 { font-size: 25px; }
   .resume-section-head > span { min-height: 28px; width: 36px; border-radius: 999px; }
   .resume-entry, .resume-project { border-radius: var(--card-radius); box-shadow: var(--surface-shadow); }
+  .resume-entries--compact .resume-entry { border-radius: 0; box-shadow: none; }
   .resume-fold { border-style: solid; border-radius: var(--control-radius); }
   .resume-fold > summary { min-height: 42px; }
   .resume-fold > summary::before { content: none; }
@@ -3084,7 +3085,8 @@ a {
   .portfolio-identity h3 { font-size: 19px; }
   .portfolio-actions a { min-height: 44px; }
   .portfolio-details summary { min-height: 44px; }
-  .portfolio-filters { top: calc(var(--header-height) + 4px); margin: 18px 0; }
+  .portfolio-filters { position: static; flex-wrap: wrap; border-radius: 17px; margin: 18px 0; gap: 3px; }
+  .portfolio-filters a { padding-inline: 9px; }
   .portfolio-filters a { min-height: 44px; }
   .page-heading, .resume-hero { padding: 24px; }
   .resume-hero .resume-photo { top: 24px; right: 24px; width: 68px; height: 68px; border-radius: 16px; }

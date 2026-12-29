@@ -20,6 +20,9 @@ with sync_playwright() as p:
         for scheme in ('light','dark') if width!=320 else ('light',):
             context=browser.new_context(viewport={'width':width,'height':height},color_scheme=scheme,device_scale_factor=1)
             page=context.new_page()
+            page_errors=[]
+            page.on("pageerror", lambda error: page_errors.append(str(error)))
+            page.on("console", lambda message: page_errors.append(message.text) if message.type=="error" else None)
             for name,path in [('home','/'),('products','/products/'),('resume','/resume/'),('404','/404.html')]:
                 page.goto(base+path,wait_until='networkidle')
                 page.locator('h1').wait_for(state='visible')
@@ -27,9 +30,12 @@ with sync_playwright() as p:
                 if name=='home':
                     assert page.locator('.product-card').count()==6
                     assert page.locator('.product-card .portfolio-icon svg').count()==6
+                    assert page.locator('.product-card .portfolio-org').count()==0
                     assert page.locator('.hero-portrait-image').evaluate('(i)=>i.complete&&i.naturalWidth>0')
                 if name=='products':
                     assert page.locator('.showcase-card').count()==11
+                    if width<=700:
+                        assert page.locator('.portfolio-filters').evaluate('(n)=>n.scrollWidth<=n.clientWidth+1')
                     page.locator('.group-nav a[href="#orzmc"]').click()
                     assert page.evaluate('location.hash')=='#orzmc'
                     assert page.locator('.showcase-card:visible').count()==3
@@ -41,6 +47,7 @@ with sync_playwright() as p:
                 # Force a paint after fonts settle; validate local font is loadable.
                 assert page.evaluate("""async () => { await document.fonts.load('400 16px JokerHub CJK','王志舟'); await document.fonts.ready; return document.fonts.check('400 16px JokerHub CJK','王志舟'); }""")
                 if width!=320: page.screenshot(path=str(out/f'{name}-{width}-{scheme}.png'),full_page=True)
+            assert not page_errors, (width,scheme,page_errors)
             context.close()
     browser.close()
 server.shutdown()
