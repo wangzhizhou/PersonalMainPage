@@ -1318,6 +1318,14 @@ a {
   margin-top: 0;
 }
 
+.resume-facts[hidden] {
+  display: none !important;
+}
+
+.resume-basic-info .resume-facts[hidden] + .resume-basic-row {
+  margin-top: 0;
+}
+
 /* 联系方式与链接合并为一行，避免单项链接独占一行显得空曠 */
 .resume-basic-row {
   display: flex;

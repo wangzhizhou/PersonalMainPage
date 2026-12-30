@@ -261,7 +261,7 @@ Chrome 导出 PDF 时会**按字号拆分字体子集**：同样的文字，用 
 PDF 里会缺图（`protect_resume_pdf.py` 会在图片数为 0 时给出提示）。
 照片通过 `person.photo` 控制；正式简历使用 `Orz/static/images/avatar.jpg`，首页网络头像独立使用 `joker-avatar.webp`，打印时按一寸比例 2.5 : 3.5 裁切为 21 × 29.4mm 并垂直居中，不填时 PDF 不显示照片。
 
-PDF 头部依次是：姓名 → `facts`（生日 / 学历 / 籍贯）与 `contacts`（电话 / 邮箱）合并的一行 → `person.summary`。
+公开版 PDF 头部依次是：姓名 → 公开联系方式 → `person.summary`。学历已保留在教育背景，避免在头部重复；完整版本保留生日、学历、籍贯与电话。
 `person.summary` 在打印样式中两端对齐，`max-width` 取的是上面那行联系方式的右边界，
 所以改动联系方式长度时，`.resume-print-summary` 的 `max-width` 需要同步调一次。
 `contacts[].label` 在打印样式中隐藏（号码和邮箱本身可辨认，不需要「电话：」前缀）。
@@ -306,7 +306,7 @@ Option 点击导航切换当前简历或进入完整简历；再次执行恢复�
 
 **隐藏入口不是访问控制。** 当前免密码实现只能由访问受控的站点提供完整版。
 真实完整数据和 PDF 不写入公开仓库，也不在公开站点上自动部署：
-`Orz/static/resume/<profile>-full.json`（版本、profile、birthDate、hometown、phone）和
+`Orz/static/resume/<profile>-full.json`（版本、profile、birthDate、education、hometown、phone）和
 `Orz/static/resume/<profile>-full.pdf`（完整 PDF）。
 这两个文件必须由受授权的私有发布环境配置；只有拥有外部访问权限的访问者才应该能读取它们。
 如果明确选择把完整资料发布到公开静态站点，任何人都可以通过直接 URL 获取它们，隐藏快捷键无法阻止访问或下载。

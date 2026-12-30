@@ -14,7 +14,7 @@ out=root/'preview-evidence';out.mkdir(exist_ok=True)
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(root/'Orz/public')))
 Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'
-fixture = json.dumps(dict(version=1,profile='wangzhizhou',birthDate='示例日期',hometown='示例籍贯',phone='00000000000'), ensure_ascii=False)
+fixture = json.dumps(dict(version=1,profile='wangzhizhou',birthDate='示例日期',education='示例学历',hometown='示例籍贯',phone='00000000000'), ensure_ascii=False)
 chrome=shutil.which('google-chrome') or shutil.which('google-chrome-stable')
 with sync_playwright() as p:
     browser=p.chromium.launch(**({'executable_path':chrome} if chrome else {}),args=['--no-sandbox'])
@@ -85,7 +85,9 @@ with sync_playwright() as p:
                     assert '王志舟' in page.locator('h1').inner_text()
                     assert page.locator('.resume-photo').get_attribute('src').endswith('avatar.jpg')
                     assert page.locator('section#resume-basic-info:visible').count()==1
-                    assert page.locator('#resume-basic-info .resume-facts li:visible').count()==1
+                    assert page.locator('#resume-basic-info .resume-facts li:visible').count()==0
+                    assert page.locator('#resume-basic-info .resume-facts').is_hidden()
+                    assert '硕士研究生' in page.locator('#resume-education').inner_text()
                     assert page.locator('#resume-basic-info .resume-contact a[href^="mailto:"]:visible').count()==1
                     assert page.locator('#resume-basic-info .resume-links a[href*="github.com"]').count()==0
                     assert page.locator('.header-social a[href*="github.com"]:visible').count()==(1 if width>360 else 0)
@@ -141,12 +143,10 @@ with sync_playwright() as p:
                     # The original print stylesheet deliberately hides external GitHub links.
                     assert page.locator('.resume-links.resume-print-only a[href*="github.com"]').count()==1
                     assert page.locator('.resume-links.resume-print-only a[href*="github.com"]:visible').count()==0
-                    assert page.locator('.resume-hero .resume-facts.resume-print-only:visible').count()==1
+                    assert page.locator('.resume-hero .resume-facts.resume-print-only:visible').count()==0
                     meta=page.locator('.resume-print-meta:visible').bounding_box()
-                    degree=page.locator('.resume-print-meta .resume-facts li:visible').first.bounding_box()
                     mail=page.locator('.resume-print-meta .resume-contact a:visible').first.bounding_box()
-                    assert abs(degree['x']-meta['x'])<2
-                    assert 0<=mail['x']-(degree['x']+degree['width'])<=24
+                    assert abs(mail['x']-meta['x'])<2
 
                     page.emulate_media(media='screen')
                     # Test real modifier / hover semantics with fictional data only.
@@ -185,6 +185,7 @@ with sync_playwright() as p:
                     assert abs(pdf.bounding_box()['width']-pdf_width)<1
                     assert len(requests)==0
                     assert page.locator('[data-private-resume-value]').count()==0
+                    assert page.locator('#resume-basic-info .resume-facts').is_hidden()
                     # The alternate PDF opens directly, normal PDF remains public.
                     page.evaluate("window.open = (url) => {window.__openedResumePdf=url;}")
                     pdf.click(modifiers=['Alt'])
@@ -192,7 +193,8 @@ with sync_playwright() as p:
                     assert pdf.get_attribute('href')==original_pdf
                     nav.click(modifiers=['Alt'])
                     page.locator('[data-resume-mode=full]').wait_for()
-                    assert page.locator('#resume-basic-info [data-private-resume-value]:visible').count()==3
+                    assert page.locator('#resume-basic-info [data-private-resume-value]:visible').count()==4
+                    assert '示例学历' in page.locator('#resume-basic-info .resume-facts').inner_text()
                     assert page.locator('#resume-basic-info a[href^="tel:"]:visible').count()==1
                     assert pdf.get_attribute('href').endswith('wangzhizhou-full.pdf#zoom=100')
                     assert pdf.locator('[data-standard-label]').inner_text()=='预览完整 PDF'
@@ -204,7 +206,7 @@ with sync_playwright() as p:
 
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                     page.emulate_media(media='print')
-                    assert page.locator('.resume-print-meta [data-private-resume-value]:visible').count()==3
+                    assert page.locator('.resume-print-meta [data-private-resume-value]:visible').count()==4
                     page.emulate_media(media='screen')
                     pdf.hover()
                     page.keyboard.down('Alt')
@@ -215,6 +217,7 @@ with sync_playwright() as p:
                     assert page.evaluate('window.__openedResumePdf')==original_pdf
                     nav.click(modifiers=['Alt'])
                     assert page.locator('[data-private-resume-value]').count()==0
+                    assert page.locator('#resume-basic-info .resume-facts').is_hidden()
                     assert pdf.get_attribute('href')==original_pdf
                     assert pdf.locator('[data-standard-label]').inner_text()=='预览 PDF'
                     assert abs(pdf.bounding_box()['width']-pdf_width)<1
@@ -225,12 +228,13 @@ with sync_playwright() as p:
                     page.locator('[data-resume-mode=full]').wait_for()
                     assert page.evaluate('location.pathname')=='/resume/'
                     assert page.evaluate('location.hash')==''
-                    assert page.locator('[data-private-resume-value]').count()==6
+                    assert page.locator('[data-private-resume-value]').count()==8
                     assert page.locator('[data-public-pdf] [data-standard-label]').inner_text()=='预览完整 PDF'
                     assert page.locator('[data-public-pdf]').get_attribute('href').endswith('wangzhizhou-full.pdf#zoom=100')
                     page.reload(wait_until='networkidle')
                     assert page.locator('[data-resume-mode=public]').count()==1
                     assert page.locator('[data-private-resume-value]').count()==0
+                    assert page.locator('#resume-basic-info .resume-facts').is_hidden()
                     page.unroute('**/resume/wangzhizhou-full.json')
                     assert page.locator('[data-resume-status]').is_hidden()
                     assert page.locator('#resume-unlock-dialog').count()==0

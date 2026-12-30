@@ -44,9 +44,9 @@
 
     {{ if or $r.person.facts $r.contacts }}
       <div class="resume-print-meta resume-print-only">
-      {{ with $r.person.facts }}
-        <ul class="resume-facts resume-print-only">
-          {{ range . }}
+      {{ if or $r.person.facts (eq $profileID "wangzhizhou") }}
+        <ul class="resume-facts resume-print-only"{{ if not $r.person.facts }} hidden{{ end }}>
+          {{ range $r.person.facts }}
             <li><span>{{ .label }}</span>{{ .value }}</li>
           {{ end }}
         </ul>
@@ -130,9 +130,9 @@
         <h2>基本信息</h2>
       </div>
       <div class="resume-basic-info">
-        {{ with $r.person.facts }}
-          <ul class="resume-facts">
-            {{ range . }}
+        {{ if or $r.person.facts (eq $profileID "wangzhizhou") }}
+          <ul class="resume-facts"{{ if not $r.person.facts }} hidden{{ end }}>
+            {{ range $r.person.facts }}
               <li><span>{{ .label }}</span>{{ .value }}</li>
             {{ end }}
           </ul>

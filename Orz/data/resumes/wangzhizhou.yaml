@@ -20,16 +20,12 @@ person:
   alias: Joker
   # 与首页一致的头像，打印 PDF 时显示在右上角
   photo: /images/avatar.jpg
-  education: 硕士研究生
   yearsOfExperience: 约10年 iOS 开发经验
   headline: Apple 高级客户端开发工程师 / AI Native 客户端工程师
   jobTargets:
     - Apple 高级客户端开发工程师
     - AI Native 客户端工程师
   summary: 约 **10 年** Apple 平台客户端开发经验，主要负责 IM 多媒体消息框架、图片预览体系与 App 启动性能优化，具备客户端架构设计、通用 SDK 与工程效率建设经验；近年扩展到鸿蒙客户端与 Rust SDK 能力接入，当前在做 AI 工程基础设施与 AI Native 客户端的实践。
-  facts:
-    - label: 学历
-      value: 硕士研究生
 
 contacts:
   - type: email

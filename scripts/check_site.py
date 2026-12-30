@@ -106,14 +106,15 @@ pdf=fitz.open(PUBLIC/'resume/wangzhizhou-resume.pdf')
 assert len(pdf)==2 and pdf[0].get_images()
 # The public PDF must not merely redact fields while leaving their former slots.
 head=fitz.Rect(0,60,pdf[0].rect.width,125)
-degree=next(f['value'] for f in resume['person']['facts'] if f['label']=='学历')
+degree='硕士研究生'
+assert not any(f['label']=='学历' for f in resume['person'].get('facts',[]))
 email=next(c for c in resume['contacts'] if c['type']=='email')
 name_box=pdf[0].search_for(resume['person']['name'],clip=head)
 degree_box=pdf[0].search_for(degree,clip=head)
 email_box=pdf[0].search_for(email['value'],clip=head)
-assert len(name_box)==len(degree_box)==len(email_box)==1
-assert abs(degree_box[0].x0-name_box[0].x0)<2
-assert 0 < email_box[0].x0-degree_box[0].x1 < 25
+assert len(name_box)==len(email_box)==1 and len(degree_box)==0
+assert abs(email_box[0].x0-name_box[0].x0)<2
+assert any(degree in p.get_text() for p in pdf), 'Education background must retain degree'
 assert any(l.get('uri')==email['href'] and l['from'].intersects(email_box[0]) for l in pdf[0].get_links())
 
 for p in pdf:

@@ -69,6 +69,7 @@ function fact(container,text,label,prepend=false) {
   li.append(title,document.createTextNode(text));
   li.setAttribute('aria-label',label+'：'+text);
   if(prepend) container.prepend(li); else container.append(li);
+  container.hidden = false;
 }
 function phone(container,text,web=false) {
   if (!container) return;
@@ -94,6 +95,7 @@ function reset() {
   pending = null;
   full = false;
   document.querySelectorAll('[data-private-resume-value]').forEach(n=>n.remove());
+  for (const container of [webFacts,printFacts]) if (container && !container.children.length) container.hidden = true;
   if (publicPdf) pdfLink.setAttribute('href',publicPdf);
   if (root) root.dataset.resumeMode = 'public';
   showStatus('');
@@ -111,12 +113,14 @@ async function toggleFull() {
     if (!response.ok) throw new Error('Unavailable');
     const payload = await response.json();
     if (payload.version !== 1 || payload.profile !== root.dataset.profile ||
-        !['birthDate','hometown','phone'].every(k=>typeof payload[k]==='string' && payload[k].length>0) ||
-        payload.birthDate.length>64 || payload.hometown.length>128 || !/^[+0-9 ()-]{5,32}$/.test(payload.phone)) throw new Error('Invalid content');
+        !['birthDate','education','hometown','phone'].every(k=>typeof payload[k]==='string' && payload[k].length>0) ||
+        payload.birthDate.length>64 || payload.education.length>64 || payload.hometown.length>128 || !/^[+0-9 ()-]{5,32}$/.test(payload.phone)) throw new Error('Invalid content');
     if (current!==generation) return;
+    fact(webFacts,payload.education,'学历');
     fact(webFacts,payload.birthDate,'出生日期',true);
     fact(webFacts,payload.hometown,'籍贯');
     phone(webContact,payload.phone,true);
+    fact(printFacts,payload.education,'学历');
     fact(printFacts,payload.birthDate,'出生日期',true);
     fact(printFacts,payload.hometown,'籍贯');
     phone(printContact,payload.phone);
