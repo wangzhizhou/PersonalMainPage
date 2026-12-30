@@ -1,5 +1,5 @@
 {{ if .IsHome }}
-<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "Person" "name" site.Params.home.name "alternateName" site.Params.home.alias "url" site.Home.Permalink "image" ("images/avatar.jpg" | absURL) "description" site.Params.description "sameAs" (slice "https://github.com/wangzhizhou" "https://www.youtube.com/@wangzhizhou") | jsonify | safeJS }}</script>
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "Person" "name" site.Params.home.name "alternateName" site.Params.home.alias "url" site.Home.Permalink "image" (strings.TrimPrefix "/" site.Params.home.avatar | absURL) "description" site.Params.description "sameAs" (slice "https://github.com/wangzhizhou" "https://www.youtube.com/@wangzhizhou") | jsonify | safeJS }}</script>
 {{- else if (or .IsPage .IsSection) }}
 {{/* BreadcrumbList */}}
 {{- $url := replace .Parent.Permalink ( printf "%s" site.Home.Permalink) "" }}

@@ -56,7 +56,7 @@ pygmentsCodeFences = true
     description = "约 10 年 Apple 平台开发经验，专注原生客户端、跨平台基础设施与开源产品。"
     productsTitle = "重点产品"
     productsSubtitle = "当前长期投入的方向。"
-    avatar = "/images/avatar.jpg"
+    avatar = "/images/joker-avatar.webp"
 
   [params.contact]
     email = "824219521@qq.com"

@@ -95,5 +95,10 @@ for p in pdf:
     assert not re.search(r'(?<!\d)1[3-9]\d{9}(?!\d)',p.get_text())
     assert not any(str(l.get('uri','')).startswith('tel:') for l in p.get_links())
 assert '"@type":"Person"' in (PUBLIC/'index.html').read_text()
+assert 'joker-avatar.webp' in (PUBLIC/'index.html').read_text()
+assert (PUBLIC/'images/joker-avatar.webp').stat().st_size < 7803
+assert resume['person']['photo']=='/images/avatar.jpg'
+assert (PUBLIC/'images/avatar.jpg').is_file()
+
 assert '"@type":"BlogPosting"' not in html
 print(f'Site verified: {len(items)} products, 6 highlights, {len(pages)} pages, public 2-page PDF')

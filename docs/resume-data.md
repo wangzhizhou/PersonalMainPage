@@ -259,7 +259,7 @@ Chrome 导出 PDF 时会**按字号拆分字体子集**：同样的文字，用 
 
 另外：打印用到的 `<img>` 不要加 `loading="lazy"`，否则 `printToPDF` 可能在图片加载完成前截图，
 PDF 里会缺图（`protect_resume_pdf.py` 会在图片数为 0 时给出提示）。
-照片通过 `person.photo` 控制；当前与首页 Hero 共用 `Orz/static/images/avatar.jpg`，打印时按一寸比例 2.5 : 3.5 裁切为 21 × 29.4mm 并垂直居中，不填时 PDF 不显示照片。
+照片通过 `person.photo` 控制；正式简历使用 `Orz/static/images/avatar.jpg`，首页网络头像独立使用 `joker-avatar.webp`，打印时按一寸比例 2.5 : 3.5 裁切为 21 × 29.4mm 并垂直居中，不填时 PDF 不显示照片。
 
 PDF 头部依次是：姓名 → `facts`（生日 / 学历 / 籍贯）与 `contacts`（电话 / 邮箱）合并的一行 → `person.summary`。
 `person.summary` 在打印样式中两端对齐，`max-width` 取的是上面那行联系方式的右边界，

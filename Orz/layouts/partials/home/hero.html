@@ -7,7 +7,7 @@
     <p class="hero-desc">{{ $home.description }}</p>
   </div>
   <div class="hero-card" aria-label="个人概览">
-    {{ with $home.avatar }}<img class="hero-portrait-image hero-avatar" src="{{ . | relURL }}" alt="{{ $home.name }}" width="148" height="148" fetchpriority="high" decoding="async">{{ end }}
+    {{ with $home.avatar }}<img class="hero-portrait-image hero-avatar" src="{{ . | relURL }}" alt="{{ $home.alias }} 头像" width="148" height="148" fetchpriority="high" decoding="async">{{ end }}
     <p class="hero-card-note">{{ $home.tagline }}</p>
   </div>
 </section>

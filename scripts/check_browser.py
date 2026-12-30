@@ -34,6 +34,9 @@ with sync_playwright() as p:
                     assert page.locator('.product-card .portfolio-icon svg').count()==6
                     assert page.locator('.product-card .portfolio-org').count()==0
                     assert page.locator('.hero-portrait-image').evaluate('(i)=>i.complete&&i.naturalWidth>0')
+                    assert page.locator('.hero-portrait-image').get_attribute('src').endswith('joker-avatar.webp')
+                    assert page.locator('.hero-portrait-image').evaluate('(i)=>i.naturalWidth===768 && i.naturalHeight===768')
+
                 if name=='products':
                     assert page.locator('.showcase-card').count()==11
                     if width<=700:
@@ -47,6 +50,7 @@ with sync_playwright() as p:
                     assert page.locator('.showcase-card:visible').count()==11
                     page.goto(base+path,wait_until='networkidle')
                 if name=='resume':
+                    assert page.locator('.resume-photo').get_attribute('src').endswith('avatar.jpg')
                     assert page.locator('section#resume-basic-info:visible').count()==1
                     assert page.locator('#resume-basic-info .resume-facts li:visible').count()==1
                     assert page.locator('#resume-basic-info .resume-contact a[href^="mailto:"]:visible').count()==1
