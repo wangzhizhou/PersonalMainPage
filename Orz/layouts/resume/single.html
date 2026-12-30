@@ -20,7 +20,6 @@
 
     <div class="resume-hero-top">
       <p class="section-eyebrow">RESUME / 简历</p>
-      {{ with $r.updatedAt }}<span class="resume-updated">更新于 {{ . }}</span>{{ end }}
     </div>
 
     <h1>{{ $r.person.name }}{{ with $r.person.alias }} <span>{{ . }}</span>{{ end }}</h1>
@@ -39,6 +38,7 @@
         <a class="btn btn-primary" data-public-pdf href="{{ $r.pdf | relURL }}?v={{ $pdfVersion }}#zoom=100" target="_blank" rel="noopener">{{ partial "icon" "file-text" }} {{ if eq $profileID "wangzhizhou" }}{{ partial "resume-option-label.html" (dict "normal" "预览 PDF" "alternate" "预览完整 PDF") }}{{ else }}预览 PDF{{ end }}</a>
       {{ end }}
       <a class="text-link" href="{{ "/products/" | absURL }}">产品全览 {{ partial "icon" "arrow-right" }}</a>
+      {{ with $r.updatedAt }}<time class="resume-updated" datetime="{{ . }}">更新于 {{ . }}</time>{{ end }}
     </div>
 
     {{ if eq $profileID "wangzhizhou" }}<p class="resume-mode-status resume-web-only" data-resume-status role="status" hidden></p>{{ end }}

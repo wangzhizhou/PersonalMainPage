@@ -65,6 +65,20 @@ with sync_playwright() as p:
                     page.goto(base+path,wait_until='networkidle')
                 if name=='resume':
                     assert '王志舟' in page.locator('h1').inner_text()
+                    # Update time belongs to the action row, never beside the portrait/header.
+                    stamp=page.locator('.resume-actions > time.resume-updated')
+                    assert stamp.count()==1 and stamp.is_visible()
+                    assert page.locator('.resume-hero-top .resume-updated').count()==0
+                    assert stamp.get_attribute('datetime')
+                    stamp_box=stamp.bounding_box()
+                    actions_box=page.locator('.resume-actions').bounding_box()
+                    assert abs(stamp_box['x']+stamp_box['width']-actions_box['x']-actions_box['width'])<=2
+                    pdf_box=page.locator('[data-public-pdf]').bounding_box()
+                    if width>700:
+                        assert abs(stamp_box['y']+stamp_box['height']/2-pdf_box['y']-pdf_box['height']/2)<2
+                    else:
+                        assert stamp_box['y']>=pdf_box['y']+pdf_box['height']
+
                     assert page.locator('.resume-photo').get_attribute('src').endswith('avatar.jpg')
                     assert page.locator('section#resume-basic-info:visible').count()==1
                     assert page.locator('#resume-basic-info .resume-facts li:visible').count()==1
@@ -78,6 +92,7 @@ with sync_playwright() as p:
                     assert page.locator('[data-public-pdf]').get_attribute('href').endswith('#zoom=100')
                     original_pdf=page.locator('[data-public-pdf]').get_attribute('href')
                     page.emulate_media(media='print')
+                    assert not stamp.is_visible()
                     assert page.locator('#resume-basic-info:visible').count()==0
                     assert page.locator('.resume-hero .resume-facts.resume-print-only:visible').count()==1
                     meta=page.locator('.resume-print-meta:visible').bounding_box()

@@ -1005,10 +1005,6 @@ a {
 }
 
 .resume-hero-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
   margin-bottom: 14px;
 }
 
@@ -1017,8 +1013,11 @@ a {
 }
 
 .resume-updated {
+  margin-inline-start: auto;
   color: var(--secondary);
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .resume-hero h1 {
@@ -2990,7 +2989,7 @@ a {
   .resume-hero--photo .resume-hero-top, .resume-hero--photo h1 { padding-right: 80px; }
   .resume-hero--photo .resume-role, .resume-hero--photo .resume-summary { padding-right: 0; }
   .resume-hero-top { display: block; margin-bottom: 10px; }
-  .resume-updated { display: block; }
+  .resume-updated { flex-basis: 100%; text-align: end; }
   .resume-hero h1 { font-size: 30px; }
   .resume-summary { font-size: 14px; line-height: 1.7; }
   .resume-section { margin-top: 32px; }
