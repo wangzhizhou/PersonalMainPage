@@ -91,7 +91,7 @@ jobs:
           python3 scripts/check_browser.py
 
       - name: 上传验收预览
-        if: github.event_name == 'pull_request' && always()
+        if: github.event_name == 'pull_request' && success()
         uses: actions/upload-artifact@v4
         with:
           name: site-review-preview

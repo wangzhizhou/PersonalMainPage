@@ -65,6 +65,18 @@ for weight in ('regular','bold'):
     font=TTFont(PUBLIC/f'fonts/jokerhub-cjk-{weight}.woff2')
     assert chars.issubset(set(font.getBestCmap())), weight
 resume=yaml.safe_load((ROOT/'Orz/data/resumes/wangzhizhou.yaml').read_text())
+# The actual name and direct personal email belong to the resume only.
+real_name = resume['person']['name']
+resume_email = next(c['value'] for c in resume['contacts'] if c['type']=='email')
+for path in PUBLIC.rglob('*'):
+    if path.is_file() and path.suffix in {'.html', '.xml', '.json', '.js', '.txt', '.svg'} and path != PUBLIC/'resume/index.html':
+        content = path.read_text()
+        assert real_name not in content, f'Personal name outside resume: {path.relative_to(PUBLIC)}'
+        assert resume_email not in content, f'Personal contact outside resume: {path.relative_to(PUBLIC)}'
+assert real_name in (PUBLIC/'resume/index.html').read_text()
+assert resume_email in (PUBLIC/'resume/index.html').read_text()
+home_html = (PUBLIC/'index.html').read_text()
+assert '"name":"Joker"' in home_html
 assert not {'birthDate','hometown'} & resume['person'].keys()
 assert not any(c['type']=='phone' for c in resume['contacts'])
 html=(PUBLIC/'resume/index.html').read_text()

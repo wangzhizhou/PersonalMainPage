@@ -29,7 +29,12 @@ with sync_playwright() as p:
                 page.goto(base+path,wait_until='networkidle')
                 page.locator('h1').wait_for(state='visible')
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (name,width,scheme)
+                if name!='resume':
+                    assert '王志舟' not in page.locator('body').inner_text()
+                    assert '王志舟' not in page.title()
+                    assert page.locator('a[href^="mailto:"]').count()==0
                 if name=='home':
+                    assert page.locator('h1').inner_text()=='Joker'
                     assert page.locator('.product-card').count()==6
                     assert page.locator('.product-card .portfolio-icon svg').count()==6
                     assert page.locator('.product-card .portfolio-org').count()==0
@@ -59,6 +64,7 @@ with sync_playwright() as p:
                     assert page.locator('.showcase-card:visible').count()==11
                     page.goto(base+path,wait_until='networkidle')
                 if name=='resume':
+                    assert '王志舟' in page.locator('h1').inner_text()
                     assert page.locator('.resume-photo').get_attribute('src').endswith('avatar.jpg')
                     assert page.locator('section#resume-basic-info:visible').count()==1
                     assert page.locator('#resume-basic-info .resume-facts li:visible').count()==1

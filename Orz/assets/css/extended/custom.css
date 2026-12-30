@@ -323,11 +323,7 @@ a {
   letter-spacing: -0.045em;
 }
 
-.hero-title span {
-  margin-left: 0.18em;
-  color: var(--accent);
-  font-weight: 500;
-}
+.hero-title { color: var(--accent); }
 
 .hero-status {
   display: inline-flex;
