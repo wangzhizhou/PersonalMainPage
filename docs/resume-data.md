@@ -297,30 +297,17 @@ python3 scripts/validate_resumes.py
 GitHub Actions 在构建前会执行同一脚本；Hugo 构建时模板还会检查档案是否存在、
 `schemaVersion` 是否受支持。
 
-## 密码解锁完整版
+## Option 替代操作
 
-公开 HTML、YAML 和公开 PDF 均不包含手机号码、出生日期、籍贯。默认显示公开版，保留原有「基本信息」区块。
-网站不展示完整版入口按钮。Mac 按住 Option（Windows/Linux 为 Alt）点击导航「简历」或简历页「预览 PDF」，
-才会弹出密码框。正确解锁后原有基本信息区域补齐私有字段，同一个 PDF 入口指向完整 PDF；再次使用快捷操作或刷新即恢复公开版。
-快捷操作只是隐藏入口，真正的访问保护仍然依赖密码和加密；它不是额外安全边界。
-完整版采用独立加密包：AES-256-GCM，PBKDF2-HMAC-SHA256（600000 次），每次生成随机 salt/nonce，
-并将加密包绑定至简历档案 ID。浏览器通过 HTTPS 使用 Web Crypto 在本地解密，密码不会发送给服务器，
-明文仅存在于当前页面内存。解锁后同时展示补充信息及原始完整 PDF；重新上锁或刷新页面会清除解锁状态。
-已打开、下载、截图的副本无法强制撤回。静态站的加密包可被下载并离线尝试破解，必须采用密码管理器生成的
-24 字符以上高熵随机密码，不能使用生日、手机号等可猜测密码。
+默认展示公开简历、公开 PDF 和原有基本信息区域。普通链接保持原样；Mac 上按住 Option（Windows/Linux 为 Alt）并悬停或聚焦入口，文案即时切换：
+「简历」变为「完整简历」，「预览 PDF」变为「预览完整 PDF」，松开按键或移出链接即恢复。
+Option 点击导航切换当前简历或进入完整简历；再次执行恢复公开版。Option 点击 PDF 则直接预览另一版本的 PDF。
+刷新或离开后，网页恢复公开版。不显示任何完整版按钮或密码弹窗。
 
-将完整 YAML 和完整 PDF 保存在本地私有目录（不得提交到 Git）。生成加密包：
-
-```bash
-python3 -m pip install pyyaml cryptography
-python3 scripts/encrypt_resume.py \
-  --source /path/to/private/resume.yaml \
-  --pdf /path/to/private/resume.pdf \
-  --output Orz/static/resume/wangzhizhou-private.enc
-```
-
-脚本交互读取密码并确认；明文文件、密码文件、预览加密包均不要提交。生产发布前须单独配置经确认的
-加密包注入发布产物，不能只合并 UI 就宣称完整版已上线。更新密码需要重新生成和部署加密包；
-旧加密包或已下载的 PDF 仍可能被旧密码访问。Git 仓库的历史明文信息不是此功能能够删除的，
-需要单独进行历史治理。CI 使用合成数据验证正确/错误密码、篡改检测、解锁、重新上锁及 PDF 访问，
-不会使用真实隐私信息或真实密码。
+**隐藏入口不是访问控制。** 当前免密码实现只能由访问受控的站点提供完整版。
+真实完整数据和 PDF 不写入公开仓库，也不在公开站点上自动部署：
+`Orz/static/resume/<profile>-full.json`（版本、profile、birthDate、hometown、phone）和
+`Orz/static/resume/<profile>-full.pdf`（完整 PDF）。
+这两个文件必须由受授权的私有发布环境配置；只有拥有外部访问权限的访问者才应该能读取它们。
+如果明确选择把完整资料发布到公开静态站点，任何人都可以通过直接 URL 获取它们，隐藏快捷键无法阻止访问或下载。
+CI 使用虚构的补充字段验证交互，不包含真实隐私信息。Git 旧历史中的明文需要独立治理。

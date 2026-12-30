@@ -8,7 +8,7 @@
 
     <nav class="footer-nav" aria-label="页脚导航">
       {{ range site.Menus.main }}
-        <a href="{{ .URL | relLangURL }}"{{ if eq .Identifier "resume" }} data-resume-entry="{{ .URL | relURL }}"{{ end }}>{{ .Name }}</a>
+        <a href="{{ .URL | relLangURL }}"{{ if eq .Identifier "resume" }} data-resume-entry="{{ .URL | relURL }}"{{ end }}>{{ if eq .Identifier "resume" }}{{ partial "resume-option-label.html" (dict "normal" .Name "alternate" "完整简历") }}{{ else }}{{ .Name }}{{ end }}</a>
       {{ end }}
     </nav>
 
@@ -47,4 +47,4 @@
   })();
 </script>
 
-<script type="module" src="{{ "/js/resume-unlock.js" | relURL }}"></script>
+<script type="module" src="{{ "/js/resume-mode.js" | relURL }}"></script>

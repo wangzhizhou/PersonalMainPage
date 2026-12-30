@@ -5,8 +5,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 from threading import Thread
 import os
-import base64
-import subprocess
+import json
 import shutil
 from playwright.sync_api import sync_playwright
 
@@ -15,7 +14,7 @@ out=root/'preview-evidence';out.mkdir(exist_ok=True)
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(root/'Orz/public')))
 Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'
-fixture = base64.b64decode(subprocess.check_output(['node', str(root/'scripts/test_resume_unlock.mjs'), '--fixture']))
+fixture = json.dumps(dict(version=1,profile='wangzhizhou',birthDate='示例日期',hometown='示例籍贯',phone='00000000000'), ensure_ascii=False)
 chrome=shutil.which('google-chrome') or shutil.which('google-chrome-stable')
 with sync_playwright() as p:
     browser=p.chromium.launch(**({'executable_path':chrome} if chrome else {}),args=['--no-sandbox'])
@@ -56,7 +55,7 @@ with sync_playwright() as p:
                     assert page.locator('.resume-section-head span').first.inner_text()=='01'
                     assert page.locator('.resume-section-head span').nth(1).inner_text()=='02'
                     assert page.locator('[data-unlock], [data-lock], [data-private-pdf]').count()==0
-                    assert page.locator('#resume-unlock-dialog').is_hidden()
+                    assert page.locator('#resume-unlock-dialog').count()==0
                     assert page.locator('[data-public-pdf]').get_attribute('href').endswith('#zoom=100')
                     original_pdf=page.locator('[data-public-pdf]').get_attribute('href')
                     page.emulate_media(media='print')
@@ -69,45 +68,76 @@ with sync_playwright() as p:
                     assert 0<=mail['x']-(degree['x']+degree['width'])<=24
 
                     page.emulate_media(media='screen')
-                    # Exercise encrypted supplement using synthetic data in the browser only.
-                    page.route('**/resume/wangzhizhou-private.enc', lambda route: route.fulfill(status=200, content_type='application/octet-stream', body=fixture))
+                    # Test real modifier / hover semantics with fictional data only.
+                    requests=[]
+                    def provide_full(route):
+                        requests.append(route.request.url)
+                        route.fulfill(status=200, content_type='application/json', body=fixture)
+                    page.route('**/resume/wangzhizhou-full.json',provide_full)
+                    nav=page.locator('#menu a[data-resume-entry]')
+                    pdf=page.locator('[data-public-pdf]')
+                    assert nav.locator('[data-standard-label]').is_visible()
+                    assert not nav.locator('[data-alt-label]').is_visible()
+                    assert not pdf.locator('[data-alt-label]').is_visible()
+                    nav.hover()
+                    initial_width=nav.bounding_box()['width']
+                    page.keyboard.down('Alt')
+                    assert nav.locator('[data-alt-label]').is_visible()
+                    assert nav.locator('[data-alt-label]').inner_text()=='完整简历'
+                    assert not nav.locator('[data-standard-label]').is_visible()
+                    if width>700: assert abs(nav.bounding_box()['width']-initial_width)<1
+                    page.keyboard.up('Alt')
+                    assert nav.locator('[data-standard-label]').is_visible()
+                    assert not nav.locator('[data-alt-label]').is_visible()
+                    # Reverse order: hold Option first, then hover the PDF.
+                    page.locator('h1').hover()
+                    page.keyboard.down('Alt')
+                    pdf.hover()
+                    assert pdf.locator('[data-alt-label]').is_visible()
+                    assert pdf.locator('[data-alt-label]').inner_text()=='预览完整 PDF'
+                    page.locator('h1').hover()
+                    assert not pdf.locator('[data-alt-label]').is_visible()
+                    page.keyboard.up('Alt')
+                    assert len(requests)==0
                     assert page.locator('[data-private-resume-value]').count()==0
-                    page.locator('[data-public-pdf]').click(modifiers=['Alt'])
-                    page.locator('#resume-unlock-password').fill('wrong-password')
-                    page.locator('#resume-unlock-dialog [type=submit]').click()
-                    page.locator('#resume-unlock-dialog [role=status]').filter(has_text='密码错误或完整版暂不可用，请重试。').wait_for()
-                    assert page.locator('[data-private-resume-value]').count()==0
-                    page.locator('#resume-unlock-password').fill('ci-only-fixture-not-a-real-secret-123')
-                    page.locator('#resume-unlock-dialog [type=submit]').click()
-                    page.locator('#resume-unlock-dialog').wait_for(state='hidden')
+                    # The alternate PDF opens directly, normal PDF remains public.
+                    page.evaluate("window.open = (url) => {window.__openedResumePdf=url;}")
+                    pdf.click(modifiers=['Alt'])
+                    assert page.evaluate('window.__openedResumePdf').endswith('wangzhizhou-full.pdf#zoom=100')
+                    assert pdf.get_attribute('href')==original_pdf
+                    nav.click(modifiers=['Alt'])
+                    page.locator('[data-resume-mode=full]').wait_for()
                     assert page.locator('#resume-basic-info [data-private-resume-value]:visible').count()==3
                     assert page.locator('#resume-basic-info a[href^="tel:"]:visible').count()==1
-                    assert page.locator('[data-public-pdf]').is_visible()
-                    assert page.locator('[data-public-pdf]').get_attribute('href').startswith('blob:')
-                    assert page.locator('[data-public-pdf]').evaluate("async a => (await (await fetch(a.href)).text()).startsWith('%PDF-')")
+                    assert pdf.get_attribute('href').endswith('wangzhizhou-full.pdf#zoom=100')
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                     page.emulate_media(media='print')
                     assert page.locator('.resume-print-meta [data-private-resume-value]:visible').count()==3
                     page.emulate_media(media='screen')
-                    page.locator('[data-public-pdf]').click(modifiers=['Alt'])
+                    pdf.hover()
+                    page.keyboard.down('Alt')
+                    assert pdf.locator('[data-alt-label]').inner_text()=='预览公开 PDF'
+                    assert pdf.locator('[data-alt-label]').is_visible()
+                    page.keyboard.up('Alt')
+                    pdf.click(modifiers=['Alt'])
+                    assert page.evaluate('window.__openedResumePdf')==original_pdf
+                    nav.click(modifiers=['Alt'])
                     assert page.locator('[data-private-resume-value]').count()==0
-                    assert page.locator('[data-public-pdf]').get_attribute('href')==original_pdf
-                    assert page.locator('[data-public-pdf]').is_visible()
-                    page.locator('[data-public-pdf]').click(modifiers=['Alt'])
-                    page.locator('#resume-unlock-dialog [data-cancel]').click()
-                    assert page.locator('#resume-unlock-dialog').is_hidden()
-                    page.reload(wait_until='networkidle')
-                    assert page.locator('[data-private-resume-value]').count()==0
-                    page.unroute('**/resume/wangzhizhou-private.enc')
-                    # Normal site navigation remains unchanged; modified navigation opens the password dialog.
+                    assert pdf.get_attribute('href')==original_pdf
+                    assert page.locator('[data-resume-mode=public]').count()==1
+                    # From another page, Option navigation goes straight to complete mode, without a dialog.
                     page.goto(base+'/',wait_until='networkidle')
                     page.locator('#menu a[data-resume-entry]').click(modifiers=['Alt'])
-                    page.locator('#resume-unlock-dialog').wait_for(state='visible')
+                    page.locator('[data-resume-mode=full]').wait_for()
                     assert page.evaluate('location.pathname')=='/resume/'
                     assert page.evaluate('location.hash')==''
-                    page.locator('#resume-unlock-dialog [data-cancel]').click()
-                    assert page.locator('#resume-unlock-dialog').is_hidden()
+                    assert page.locator('[data-private-resume-value]').count()==6
+                    page.reload(wait_until='networkidle')
+                    assert page.locator('[data-resume-mode=public]').count()==1
                     assert page.locator('[data-private-resume-value]').count()==0
+                    page.unroute('**/resume/wangzhizhou-full.json')
+                    assert page.locator('[data-resume-status]').is_hidden()
+                    assert page.locator('#resume-unlock-dialog').count()==0
 
                 # Force a paint after fonts settle; validate local font is loadable.
                 assert page.evaluate("""async () => { await document.fonts.load('400 16px JokerHub CJK','王志舟'); await document.fonts.ready; return document.fonts.check('400 16px JokerHub CJK','王志舟'); }""")

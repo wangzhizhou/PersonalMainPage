@@ -97,7 +97,7 @@
                 {{- cond $is_search (" accesskey=/" | safeHTMLAttr) ("" | safeHTMLAttr ) }}>
                     <span {{- if eq $menu_item_url $page_url }} class="active" {{- end }}>
                         {{- .Pre }}
-                        {{- .Name -}}
+                        {{- if eq .Identifier "resume" -}}{{ partial "resume-option-label.html" (dict "normal" .Name "alternate" "完整简历") }}{{- else -}}{{- .Name -}}{{- end -}}
                         {{ .Post -}}
                     </span>
                     {{- if (strings.Contains .URL "://") }}&nbsp;

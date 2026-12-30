@@ -3083,25 +3083,17 @@ a {
   .portfolio-card:hover { transform: none; }
 }
 
-/* Password-protected resume. Decrypted fields are inserted only in memory. */
-.resume-unlock-dialog {
-  position: fixed; inset: 0; margin: auto; width: min(420px, calc(100% - 32px));
-  padding: 28px; max-height: calc(100dvh - 32px); overflow: auto;
-  color: var(--primary); background: var(--entry); border: 1px solid var(--border);
-  border-radius: var(--card-radius, 18px); box-shadow: 0 24px 70px rgba(0,0,0,.22);
+/* Apple-style alternate actions: retain the normal layout, no visible unlock entry. */
+.resume-option-label { display: inline-grid; grid-template-areas: "label"; align-items: center; }
+.resume-option-label > span { grid-area: label; white-space: nowrap; }
+.resume-option-label [data-alt-label] { visibility: hidden; pointer-events: none; }
+[data-alternate-active="true"] .resume-option-label [data-standard-label] { visibility: hidden; }
+[data-alternate-active="true"] .resume-option-label [data-alt-label] { visibility: visible; }
+.resume-mode-status { font-size: 13px; color: var(--secondary); margin-top: 8px; }
+.resume-mode-status[hidden] { display: none !important; }
+/* On a narrow/touch layout reserve only the current label, preserving the default compact nav. */
+@media (max-width: 700px) {
+  .resume-option-label [data-alt-label] { display: none; }
+  [data-alternate-active="true"] .resume-option-label [data-standard-label] { display: none; }
+  [data-alternate-active="true"] .resume-option-label [data-alt-label] { display: inline; }
 }
-.resume-unlock-dialog::backdrop { background: rgba(10,19,34,.48); backdrop-filter: blur(3px); }
-.resume-unlock-dialog h2 { font-size: 24px; margin: 8px 0 6px; }
-.resume-unlock-note { font-size: 14px; color: var(--secondary); margin-bottom: 22px; }
-.resume-unlock-dialog label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 7px; }
-.resume-unlock-dialog input {
-  width: 100%; min-height: 46px; border-radius: var(--control-radius,8px);
-  border: 1px solid var(--border); background: var(--theme); color: var(--primary);
-  padding: 10px 12px; font: inherit; font-size: 16px;
-}
-.resume-unlock-dialog input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
-.resume-unlock-status { margin-top: 8px; min-height: 24px; color: var(--accent); font-size: 13px; }
-.resume-unlock-actions { display: flex; justify-content: flex-end; gap: 10px; }
-.resume-unlock-actions button { cursor: pointer; font: inherit; min-height: 44px; font-size: 14px; }
-.resume-unlock-actions button:disabled { opacity: .6; cursor: wait; }
-@media print { .resume-unlock-dialog { display: none !important; } }
