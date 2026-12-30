@@ -215,6 +215,14 @@ a {
   }
 }
 
+/* 极窄屏保留菜单的自然宽度；社交入口仍可在页脚访问。 */
+@media (max-width: 360px) {
+  .header-nav { column-gap: 8px; }
+  .header-right { flex-shrink: 0; }
+  .header-right .menu { flex: none; overflow: visible; column-gap: 12px; }
+  .header-social { display: none; }
+}
+
 /* ---------- 按钮 ---------- */
 
 .btn {
