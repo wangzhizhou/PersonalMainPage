@@ -110,7 +110,7 @@
       <ol>
         {{ range $index, $item := $toc }}
           <li>
-            <a href="#{{ $item.id }}">
+            <a href="#{{ $item.id }}"{{ if eq $index 0 }} aria-current="location"{{ end }}>
               <span class="resume-toc-number">{{ printf "%02d" (add $index 1) }}</span>
               <span class="resume-toc-title">{{ $item.title }}</span>
             </a>
@@ -118,6 +118,7 @@
         {{ end }}
       </ol>
     </nav>
+    <script type="module" src="{{ "js/resume-toc.js" | relURL }}"></script>
   {{ end }}
 
   {{ if gt $basicNumber 0 }}
@@ -188,7 +189,13 @@
                      避免空白字符与全角标点自带的尾隙叠加导致视觉间距不均 */ -}}
               <div class="resume-print-only resume-entry-print-head">{{ with .period }}<span class="resume-entry-print-period">{{ . }}</span>{{ end }}<strong class="resume-entry-print-title">{{ .title }}</strong>{{ with .subtitle }}<span class="resume-entry-print-subtitle">{{ . }}</span>{{ end }}{{ with .tags }}<p class="resume-entry-print-tags-inline">{{ delimit . " / " }}</p>{{ end }}</div>
 
-              <div class="resume-entry-head">
+              <div class="resume-entry-head{{ if .institution }} resume-entry-head--institution{{ end }}">
+                {{- $entryTitle := .title -}}
+                {{ with .institution }}
+                  <a class="resume-school-link resume-web-only" href="{{ .homepage }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $entryTitle }}官网">
+                    <img src="{{ .logo | relURL }}" alt="{{ $entryTitle }}校徽" width="192" height="192" loading="lazy" decoding="async">
+                  </a>
+                {{ end }}
                 <div class="resume-entry-heading">
                   <h3>{{ .title }}</h3>
                   {{ with .subtitle }}<p class="resume-entry-subtitle">{{ . }}</p>{{ end }}

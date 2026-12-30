@@ -83,6 +83,19 @@ html=(PUBLIC/'resume/index.html').read_text()
 assert 'data-resume-mode' in html and 'resume-mode.js' in html
 assert 'resume-unlock-dialog' not in html and 'type=password' not in html
 assert 'data-resume-entry' in (PUBLIC/'index.html').read_text()
+# Institution marks are local assets, and their destinations remain the official sites.
+education=next(s for s in resume['sections'] if s['id']=='education')
+expected={'天津大学':'https://www.tju.edu.cn/','南昌大学':'https://www.ncu.edu.cn/'}
+assert len(education['entries'])==len(expected)
+school_links=pages['resume/index.html'].classes('resume-school-link')
+assert {a['href'] for a in school_links}==set(expected.values())
+for entry in education['entries']:
+    institution=entry['institution']
+    assert institution['homepage']==expected[entry['title']]
+    assert urlsplit(institution['source']).netloc==urlsplit(institution['homepage']).netloc
+    assert 0<(PUBLIC/institution['logo'].lstrip('/')).stat().st_size<30000
+assert 'resume-toc.js' in html
+
 assert 'data-unlock' not in html and 'data-lock' not in html and 'data-private-pdf' not in html
 assert 'id=resume-basic-info' in html or 'id="resume-basic-info"' in html
 assert 'data-private-resume-value' not in html

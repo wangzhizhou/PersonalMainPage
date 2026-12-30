@@ -51,9 +51,17 @@ sections:
     variant: compact
     entries:
       - title: 天津大学
+        institution:
+          logo: /images/education/tju.webp
+          homepage: https://www.tju.edu.cn/
+          source: https://www.tju.edu.cn/tdgk/tdbs.htm
         subtitle: 控制科学与工程 / 硕士研究生
         period: "2013.09 至 2016.01"
       - title: 南昌大学
+        institution:
+          logo: /images/education/ncu.webp
+          homepage: https://www.ncu.edu.cn/
+          source: https://www.ncu.edu.cn/xxgk/xxxh.htm
         subtitle: 自动化 / 本科
         period: "2009.09 至 2013.07"
 

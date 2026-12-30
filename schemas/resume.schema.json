@@ -267,6 +267,17 @@
         "title": {
           "type": "string"
         },
+        "institution": {
+          "type": "object",
+          "description": "可选的院校官方标志与主页，仅网页展示。",
+          "required": ["logo", "homepage", "source"],
+          "properties": {
+            "logo": {"type": "string", "pattern": "^/images/education/[a-z0-9_-]+\\.webp$"},
+            "homepage": {"type": "string", "pattern": "^https://"},
+            "source": {"type": "string", "pattern": "^https://"}
+          },
+          "additionalProperties": false
+        },
         "subtitle": {
           "type": "string"
         },

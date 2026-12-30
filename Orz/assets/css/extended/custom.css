@@ -1377,6 +1377,42 @@ a {
   margin-bottom: 8px;
 }
 
+/* Official school emblems are small independent links, not card decorations. */
+.resume-entry-head--institution {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.resume-school-link {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  padding: 5px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+
+.resume-school-link:hover,
+.resume-school-link:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.resume-school-link img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  margin: 0;
+}
+
 .resume-entry-heading h3 {
   margin: 0;
   font-size: 19px;
@@ -1550,45 +1586,62 @@ a {
 
 .resume-toc {
   position: sticky;
-  top: var(--header-height, 60px);
+  top: calc(var(--header-height, 60px) + 8px);
   z-index: 10;
   margin: 20px 0 4px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--border);
-  background: var(--theme);
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius, 16px);
+  background: var(--entry);
+  box-shadow: var(--surface-shadow);
 }
 
 .resume-toc ol {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.resume-toc li {
+  min-width: 0;
+  margin: 0;
+}
+
 .resume-toc a {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 10px;
   color: var(--secondary);
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
   text-decoration: none;
 }
 
 .resume-toc a:hover {
   color: var(--primary);
-  background: var(--entry);
+  background: var(--theme);
+}
+
+.resume-toc a[aria-current="location"] {
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .resume-toc-number {
   color: var(--accent);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
-  opacity: 0.75;
+  font-weight: 700;
+  opacity: .8;
 }
 
 .resume-toc-title {
@@ -1596,7 +1649,7 @@ a {
 }
 
 .resume-section[id] {
-  scroll-margin-top: calc(var(--header-height, 60px) + 56px);
+  scroll-margin-top: var(--resume-nav-offset, calc(var(--header-height, 60px) + 84px));
 }
 
 /* 渐进披露：折叠的技术细节 */
@@ -1959,12 +2012,23 @@ a {
 
   .resume-toc {
     position: static;
-    margin-top: 14px;
+    margin-top: 16px;
+    padding: 5px;
   }
 
+  .resume-toc ol { gap: 3px; }
+
   .resume-toc a {
-    padding: 4px 8px;
-    font-size: 12.5px;
+    flex-direction: column;
+    gap: 3px;
+    min-height: 48px;
+    padding: 5px 2px;
+    font-size: clamp(11px, 3.25vw, 13px);
+    border-radius: 9px;
+  }
+
+  .resume-section[id] {
+    scroll-margin-top: var(--resume-nav-offset, calc(var(--header-height, 60px) + 14px));
   }
 
   .resume-hero h1 {
@@ -2000,6 +2064,26 @@ a {
   .resume-entry-head {
     flex-direction: column;
     gap: 4px;
+  }
+
+  .resume-entry-head--institution {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 3px 12px;
+    align-items: center;
+  }
+
+  .resume-entry-head--institution .resume-school-link {
+    grid-row: span 2;
+    align-self: center;
+    width: 54px;
+    height: 54px;
+    padding: 4px;
+    border-radius: 11px;
+  }
+
+  .resume-entry-head--institution .resume-entry-heading,
+  .resume-entry-head--institution .resume-entry-period {
+    grid-column: 2;
   }
 
   .resume-entry-heading h3 {

@@ -85,6 +85,43 @@ with sync_playwright() as p:
                     assert page.locator('#resume-basic-info .resume-contact a[href^="mailto:"]:visible').count()==1
                     assert page.locator('#resume-basic-info .resume-links a[href*="github.com"]:visible').count()==1
                     assert page.locator('.resume-toc a').count()==5
+                    toc=page.locator('.resume-toc')
+                    tabs=toc.locator('a')
+                    nav_box=toc.bounding_box()
+                    tab_boxes=[tabs.nth(i).bounding_box() for i in range(tabs.count())]
+                    assert all(b['width']>=44 and b['height']>=44 for b in tab_boxes), (width,tab_boxes)
+                    assert max(b['y'] for b in tab_boxes)-min(b['y'] for b in tab_boxes)<2
+                    assert all(nav_box['x']<=b['x'] and b['x']+b['width']<=nav_box['x']+nav_box['width']+1 for b in tab_boxes)
+                    education_tab=toc.locator('a[href="#resume-education"]')
+                    education_tab.click()
+                    page.wait_for_function("location.hash==='#resume-education' && document.querySelector('.resume-toc a[aria-current=location]')?.hash==='#resume-education'")
+                    assert toc.locator('[aria-current="location"]').count()==1
+                    section=page.locator('#resume-education')
+                    section_box=section.bounding_box()
+                    header_bottom=page.locator('.header').bounding_box()['y']+page.locator('.header').bounding_box()['height']
+                    assert section_box['y']>=header_bottom-1
+                    if width>768:
+                        assert section_box['y']>=toc.bounding_box()['y']+toc.bounding_box()['height']-1
+                    schools=section.locator('.resume-school-link')
+                    assert schools.count()==2
+                    for i,url in enumerate(('https://www.tju.edu.cn/','https://www.ncu.edu.cn/')):
+                        school=schools.nth(i)
+                        school.scroll_into_view_if_needed()
+                        image=school.locator('img')
+                        page.wait_for_function("(img)=>img.complete && img.naturalWidth===192 && img.naturalHeight===192",arg=image.element_handle())
+                        assert school.get_attribute('href')==url
+                        assert school.get_attribute('target')=='_blank' and 'noopener' in school.get_attribute('rel')
+                        assert school.bounding_box()['width']>=44 and school.bounding_box()['height']>=44
+                        context.route(url, lambda route: route.fulfill(status=200,content_type='text/html',body='<title>Official school site test</title>'))
+                        with page.expect_popup() as opened:
+                            school.click()
+                        popup=opened.value
+                        popup.wait_for_load_state('domcontentloaded')
+                        assert popup.url==url
+                        popup.close()
+                        context.unroute(url)
+                    page.goto(base+path,wait_until='networkidle')
+
                     assert page.locator('.resume-section-head span').first.inner_text()=='01'
                     assert page.locator('.resume-section-head span').nth(1).inner_text()=='02'
                     assert page.locator('[data-unlock], [data-lock], [data-private-pdf]').count()==0
@@ -93,6 +130,7 @@ with sync_playwright() as p:
                     original_pdf=page.locator('[data-public-pdf]').get_attribute('href')
                     page.emulate_media(media='print')
                     assert not stamp.is_visible()
+                    assert page.locator('.resume-school-link:visible, .resume-toc:visible').count()==0
                     assert page.locator('#resume-basic-info:visible').count()==0
                     assert page.locator('.resume-hero .resume-facts.resume-print-only:visible').count()==1
                     meta=page.locator('.resume-print-meta:visible').bounding_box()
