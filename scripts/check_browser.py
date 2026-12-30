@@ -81,7 +81,7 @@ with sync_playwright() as p:
                     page.locator('#resume-unlock-dialog [type=submit]').click()
                     page.locator('#resume-unlock-dialog').wait_for(state='hidden')
                     assert page.locator('#resume-basic-info [data-private-resume-value]:visible').count()==3
-                    assert page.locator('.resume-public-meta a[href^="tel:"]:visible').count()==1
+                    assert page.locator('#resume-basic-info a[href^="tel:"]:visible').count()==1
                     assert page.locator('[data-public-pdf]').is_visible()
                     assert page.locator('[data-public-pdf]').get_attribute('href').startswith('blob:')
                     assert page.locator('[data-public-pdf]').evaluate("async a => (await (await fetch(a.href)).text()).startsWith('%PDF-')")
