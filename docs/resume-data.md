@@ -259,9 +259,9 @@ Chrome 导出 PDF 时会**按字号拆分字体子集**：同样的文字，用 
 
 另外：打印用到的 `<img>` 不要加 `loading="lazy"`，否则 `printToPDF` 可能在图片加载完成前截图，
 PDF 里会缺图（`protect_resume_pdf.py` 会在图片数为 0 时给出提示）。
-照片通过 `person.photo` 控制；当前与首页 Hero 共用 `Orz/static/images/avatar.jpg`，打印时按一寸比例 2.5 : 3.5 裁切为 21 × 29.4mm 并垂直居中，不填时 PDF 不显示照片。
+照片通过 `person.photo` 控制；正式简历使用 `Orz/static/images/avatar.jpg`，首页网络头像独立使用 `joker-avatar.webp`，打印时按一寸比例 2.5 : 3.5 裁切为 21 × 29.4mm 并垂直居中，不填时 PDF 不显示照片。
 
-PDF 头部依次是：姓名 → `facts`（生日 / 学历 / 籍贯）与 `contacts`（电话 / 邮箱）合并的一行 → `person.summary`。
+公开版 PDF 头部依次是：姓名 → 公开联系方式 → `person.summary`。学历已保留在教育背景，避免在头部重复；完整版本保留生日、学历、籍贯与电话。
 `person.summary` 在打印样式中两端对齐，`max-width` 取的是上面那行联系方式的右边界，
 所以改动联系方式长度时，`.resume-print-summary` 的 `max-width` 需要同步调一次。
 `contacts[].label` 在打印样式中隐藏（号码和邮箱本身可辨认，不需要「电话：」前缀）。
@@ -296,3 +296,17 @@ python3 scripts/validate_resumes.py
 
 GitHub Actions 在构建前会执行同一脚本；Hugo 构建时模板还会检查档案是否存在、
 `schemaVersion` 是否受支持。
+
+## Option 替代操作
+
+默认展示公开简历、公开 PDF 和原有基本信息区域。普通链接保持原样；Mac 上按住 Option（Windows/Linux 为 Alt）并悬停或聚焦入口，文案即时切换：
+「简历」变为「完整简历」，「预览 PDF」变为「预览完整 PDF」，松开按键或移出链接即恢复。入口仅按当前可见文案的自然宽度排版，不预留隐藏文案宽度。
+正式站公开版的 Option 点击导航会跳转到独立、仅授权用户可访问的私有站点，再进入完整版；Option 点击 PDF 会在新窗口直接访问私有站的完整 PDF。私有站中再次执行 Option 导航恢复其公开版本。进入完整版后，普通「完整简历」与「预览完整 PDF」默认保持完整版；按 Option 悬停会显示「公开简历」与「预览公开 PDF」。刷新或离开后，网页恢复公开版。不显示额外的完整版按钮或密码弹窗。
+
+**隐藏入口不是访问控制。** 私有站点必须在托管层独立限制网页、JSON 和 PDF 的访问；快捷键本身不提供安全保护。当前仅经过授权的所有者可访问私有站点，可能需要已有 ChatGPT 登录会话。
+
+真实完整数据和 PDF 不写入公开仓库、公开构建产物或 GitHub Pages：
+`Orz/static/resume/<profile>-full.json`（版本、profile、birthDate、education、hometown、phone）和
+`Orz/static/resume/<profile>-full.pdf`（完整 PDF）。
+正式站入口配置见 `Orz/static/js/resume-mode.js`，禁止因导航问题改为在公开站点存放完整版。
+CI 使用虚构的补充字段验证交互，不包含真实隐私信息。Git 旧历史中的明文需要独立治理。

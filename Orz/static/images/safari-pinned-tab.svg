@@ -1,4 +1,3 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect x="2" y="2" width="28" height="28" rx="8" fill="#000"/>
-  <path d="M21 8v12.5a5.5 5.5 0 0 1-11 0V18" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <path fill="#000" fill-rule="evenodd" d="M25.18 8.25A12.2 12.2 0 1 0 25.18 23.75L16.35 16Z M16 6.22a2.46 2.46 0 1 0 0 4.92 2.46 2.46 0 0 0 0-4.92Z"/>
 </svg>

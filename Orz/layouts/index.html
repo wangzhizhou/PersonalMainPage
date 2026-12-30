@@ -1,24 +1,24 @@
 {{ define "main" }}
 {{ partial "home/hero" . }}
-
-{{ with hugo.Data.products }}
-  <section class="home-section" id="products">
-    <div class="section-head">
-      <div>
-        <p class="section-eyebrow">PRODUCTS</p>
-        <h2>{{ $.Site.Params.home.productsTitle | default "精选产品" }}</h2>
-        <p class="section-subtitle">{{ $.Site.Params.home.productsSubtitle }}</p>
-      </div>
-      <a class="text-link" href="{{ "/products/" | relURL }}">全部产品 →</a>
-    </div>
-    <div class="product-grid">
-      {{ range where . "featured" true }}
-        {{ partial "home/product-card" . }}
-      {{ end }}
-    </div>
-  </section>
-{{ end }}
-
+{{ $products := slice }}
+{{ range hugo.Data.showcase.groups }}{{ $org := .name }}{{ range .products }}{{ $products = $products | append (merge . (dict "organization" $org)) }}{{ end }}{{ end }}
+<section class="home-section" id="products">
+  <div class="section-head"><div>
+    <p class="section-eyebrow">PRODUCTS</p>
+    <h2>精选产品</h2>
+    <p class="section-subtitle">持续投入的产品与代表作品。</p>
+  </div><a class="text-link" href="{{ "products/" | relURL }}">全部产品 {{ partial "icon" "arrow-right" }}</a></div>
+  <div class="product-grid">
+    {{ range sort (where $products "home" "focus") "rank" }}{{ partial "home/product-card" . }}{{ end }}
+    {{ range sort (where $products "home" "representative") "rank" }}{{ partial "home/product-card" . }}{{ end }}
+  </div>
+</section>
+<section class="home-section ecosystem-section">
+  <div class="section-head"><div><h2>开源生态</h2></div></div>
+  <div class="ecosystem-grid">
+    {{ range hugo.Data.showcase.groups }}{{ if ne .id "personal" }}<a class="ecosystem-item" href="{{ "products/" | relURL }}#{{ .id }}"><span>{{ partial "icon" .icon }}</span><div><strong>{{ .name }}</strong><small>{{ .description }}</small></div>{{ partial "icon" "arrow-right" }}</a>{{ end }}{{ end }}
+  </div>
+</section>
 {{ $posts := where site.RegularPages "Type" "post" }}
 {{ if gt (len $posts) 0 }}
   <section class="home-section">
@@ -27,7 +27,7 @@
         <p class="section-eyebrow">WRITING</p>
         <h2>最近文章</h2>
       </div>
-      <a class="text-link" href="{{ "/post/" | relURL }}">全部文章 →</a>
+      <a class="text-link" href="{{ "/post/" | relURL }}">全部文章 {{ partial "icon" "arrow-right" }}</a>
     </div>
     <div class="home-posts">
       {{ range first 3 $posts.ByDate.Reverse }}
@@ -36,7 +36,7 @@
             <p class="home-post-date">{{ .Date | time.Format "2006-01-02" }}</p>
             <h3>{{ .Title }}</h3>
             <p>{{ .Summary | plainify | truncate 96 }}</p>
-            <span class="home-post-more">阅读全文 →</span>
+            <span class="home-post-more">阅读全文 {{ partial "icon" "arrow-right" }}</span>
           </a>
         </article>
       {{ end }}

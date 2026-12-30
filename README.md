@@ -8,8 +8,8 @@
 
 ## 设计方向
 
-- **产品优先**：首页只保留个人介绍、6 个精选产品、简历入口和文章入口
-- **低信息密度**：产品页按组织折叠，功能详情再按产品折叠
+- **产品优先**：首页突出个人定位、3 个重点产品、3 个代表作品与开源生态
+- **低信息密度**：产品页统一卡片网格，按组织筛选，详细说明按需展开
 - **博客为辅**：保留 `/post/` 文章入口，但不再是站点主结构
 - **简历托管**：`/resume/` 提供网页简历、PDF 下载与打印导出
 - **现代视觉**：PaperMod 提供顶部导航、深浅色切换、响应式布局和 SEO 基础
@@ -18,7 +18,7 @@
 
 ## 页面结构
 
-- `/`：Hero 个人介绍与个人信息卡、6 个精选产品、最近文章（有文章时出现）
+- `/`：个人定位、重点产品、代表作品和开源生态、最近文章（有文章时出现）
 - `/products/`：产品与项目全览，只收录有独立产品页或发布渠道、仍在维护的项目，按组织分组
 - `/resume/`：网页简历，支持在线预览 PDF
 - `/post/`：文章列表（暂无文章，栏目已暂不发布，菜单入口已隐藏）
@@ -38,10 +38,9 @@
 │   │   ├── products/_index.md    # 产品全览页内容
 │   │   └── post/_index.md        # 文章索引（暂无文章，draft: true）
 │   ├── data/
-│   │   ├── products.yaml         # 首页精选产品数据
 │   │   ├── resumes/              # 简历数据（每人一个 YAML 档案）
 │   │   │   └── wangzhizhou.yaml
-│   │   └── showcase.yaml         # 产品全览页数据（分组 / 功能 / 外链）
+│   │   └── showcase.yaml         # 唯一产品数据（分组 / 首页精选 / 外链）
 │   ├── assets/css/extended/
 │   │   └── custom.css            # 自定义设计系统与组件样式
 │   ├── layouts/
@@ -134,6 +133,8 @@ LAN=1 ./preview_site.sh
 
 简历页地址：<https://profile.jokerhub.cn/resume/>
 
+公开简历仅保留职业相关信息与公开邮箱，不应提交私人电话、精确生日、籍贯或完整投递版。投递简历单独保存在私人目录；旧 Git 历史未重写。
+
 简历内容采用**与样式无关的纯文本 YAML** 存储，页面在构建时读取并渲染：
 
 - 数据文件：`Orz/data/resumes/<profile-id>.yaml`（当前为 `wangzhizhou.yaml`）
@@ -188,7 +189,7 @@ person:
 
 产品与项目图标使用 [Lucide](https://lucide.dev/) 的内联 SVG，不依赖系统 emoji，因此在 macOS、Windows、Linux 和移动端显示一致。
 
-- 图标名写在 `Orz/data/products.yaml` 和 `Orz/data/showcase.yaml` 的 `icon` 字段
+- 图标名写在 `Orz/data/showcase.yaml` 的 `icon` 字段
 - 图标路径映射在 `Orz/layouts/partials/icon.html`
 - Lucide 图标使用 ISC License，部分源自 Feather 的图标为 MIT；完整许可证见 `Orz/static/icons/LICENSE.txt`
 - 未找到图标名时会回退到 `package`
@@ -241,19 +242,25 @@ Orz/assets/css/extended/custom.css
 页脚使用 `Orz/layouts/_partials/extend_footer.html` 自定义，PaperMod 默认页脚通过 `hideFooter = true` 关闭。
 站点部署在 GitHub Pages（非中国大陆服务器），因此不展示 ICP 备案信息。
 
+## 统一视觉规范
+
+- 相同的红色强调、浅深色表面、间距和按钮圆角；首页、产品、简历与 404 使用同一套配色。
+- `layouts/partials/portfolio/card.html` 是首页及全览唯一产品卡片组件。所有导向和折叠状态使用 Lucide SVG，不使用装饰性字符或 emoji；C++、版本号等语义字符保留。
+- 正常系统中文字体优先；缺字时本地 OFL 字体子集回退。CI 检查字形覆盖、首页和全览卡片数、筛选、详情和不同视口。
+
 ## 性能预算
 
 各页面的首屏体积（gzip）与关键资源上限，改动后请对照检查：
 
 | 资源 | 当前 | 说明 |
 | --- | --- | --- |
-| 首页首屏 | ≈ 38 KB | HTML 5.0K + CSS 10.7K + 头像 22.8K |
+| 首页首屏 | 改版后重新测量 | HTML、CSS、头像与产品图标 |
 | 简历页首屏 | ≈ 20 KB | HTML 8.8K + CSS 10.7K |
 | 简历 PDF | 528 KB | 含嵌入字体与头像；换 `Heiti SC` 可降到约 330 KB（见 `docs/resume-data.md`） |
 
 约束：
 
-- **不加 Web 字体**：全站使用系统字体栈，避免额外请求与 FOUT。
+- **本机字体优先**：Noto CJK SC 的小型 WOFF2 子集仅作缺字回退，使用 SIL OFL，许可证见 `Orz/static/fonts/LICENSE.txt`。内容新增汉字时，构建后执行 `python3 scripts/subset_cjk_font.py` 并再次构建验证。
 - **打印样式控制字号档位**：Chrome 按字号拆分字体子集，档位越多 PDF 越大（详见 `docs/resume-data.md`）。
 - **图片先压缩再入库**：头像 320×320 / JPEG q82，`apple-touch-icon` 128 色量化。
 - **不引入前端框架**：交互只用主题自带的少量内联 JS。
@@ -270,35 +277,9 @@ find Orz/public -name '*.css' -o -name '*.html' | xargs ls -l | sort -k5 -rn | h
 
 ## 维护产品展示
 
-产品相关数据分两层：首页只展示精选产品，完整清单放在产品全览页。
+唯一数据源：`Orz/data/showcase.yaml`。全览展示全部产品；首页按每项的 `home: focus` / `representative` 和 `rank` 展示两组精选。每项必须有唯一的主链接（`primary: true`），所有界面及产品卡片使用本地 Lucide SVG（ISC / MIT），避免 emoji、字符箭头及混合图标。版本显示是最近核对的正式发行信息，不代表部署实例的版本。
 
-### 首页精选产品
-
-编辑 `Orz/data/products.yaml`，新增一条记录即可出现在首页：
-
-```yaml
-- name: 产品名称
-  tagline: 一句话介绍
-  description: 详细介绍
-  url: https://example.com
-  icon: "rocket"      # 卡片图标（Lucide 图标名）
-  category: App      # App / 工具 / 游戏 / 站点 / 内容 ...
-  status: 已上架      # 可选状态标签
-  tags: ["Swift", "iOS"]
-  featured: true     # 是否在首页展示；false 时只出现在产品全览页
-```
-
-字段含义见文件顶部注释。首页只展示 `featured: true` 的产品，产品卡片的链接均以新窗口打开。
-
-### 产品全览页
-
-`/products/` 页面读取 `Orz/data/showcase.yaml`，按个人账号与组织分组展示：
-
-- `groups`：来源分组，包含名称、图标、简介、官网与 GitHub 地址
-- `products`：产品和项目，包含状态、简介、功能要点、标签与多个外链
-- `links`：每个产品的外链入口，`primary: true` 会显示为高亮主按钮
-
-新增产品时，在对应 `group.products` 下追加记录；新增组织时在 `groups` 下追加一个分组。产品页默认只展开第一组，其他组织按需展开；产品描述和功能要点再收进「查看详情」，保持列表简洁。
+本地检查：`python3 scripts/check_site.py`（先构建，依赖 PyYAML、PyMuPDF、fonttools、Brotli）；`python3 scripts/check_product_releases.py` 仅报告版本漂移。PR CI 生成桌面与移动端预览，不部署。
 
 ### 同步 GitHub 产品清单
 
@@ -382,7 +363,7 @@ SITE_URL=https://example.com/ ./scripts/build_site.sh
 | 需求 | 位置 |
 | --- | --- |
 | 修改姓名、简介、技术栈 | `Orz/config.toml` 的 `[params.home]` |
-| 增删首页精选产品 | `Orz/data/products.yaml` |
+| 增删首页精选产品 | `Orz/data/showcase.yaml` 的 home / rank |
 | 增删产品全览内容 | `Orz/data/showcase.yaml` |
 | 修改简历内容 | `Orz/data/resumes/<profile-id>.yaml` |
 | 新增其他人的简历 | 新增 YAML 档案 + 带 `resumeProfile` 的页面，见 `docs/resume-data.md` |

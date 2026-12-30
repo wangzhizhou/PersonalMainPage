@@ -1,241 +1,301 @@
-# 产品与项目全览
-# 维护方式：新增产品时在对应 group 的 products 下追加一条记录即可。
-#
-# 分组顺序：个人项目 → OrzGeeker → OrzMC → EasyOPC（按用户指定顺序渲染）。
-# 收录标准：有独立产品页 / 文档页或正式发布渠道，版本可查。
-#
-# 字段说明：
-#   group.site / github    组织主页与 GitHub 主页
-#   product.name           产品名称
-#   group.icon / product.icon  卡片图标（Lucide 图标名，见 layouts/partials/icon.html）
-#   product.status         状态标签，如版本号、「已上架」「持续更新」
-#   product.tagline        一句话介绍
-#   product.description    详细介绍
-#   product.features       功能要点列表
-#   product.tags           技术 / 分类标签
-#   product.links          外链列表；primary: true 的主按钮高亮显示
-
-updated: "2026-12-11"
-
+# 唯一产品清单：首页由 home、rank 字段精选；全览读取全部产品。
+updated: '2026-12-30'
 groups:
-  - id: personal
-    name: 个人项目
-    handle: wangzhizhou
-    icon: "user-round"
-    description: 个人 GitHub 账号下已上架发布的项目。
-    github: "https://github.com/wangzhizhou"
-    products:
-      - name: APNs Helper
-        icon: "bell"
-        status: 已上架 App Store
-        tagline: APNs 推送调试与诊断工具
-        description: 面向 APNs 开发与联调的 macOS / iOS 工具，发送真实推送请求并还原完整请求、响应与错误信息，快速定位通知未送达或解码异常。
-        features:
-          - 支持 alert、background、voip、fileprovider、location、liveactivity 全部推送类型
-          - JSON Payload 工作台，按原样发送并内置各类推送模板
-          - .p8 JWT 凭据与多 App 预设，敏感数据保存在 Keychain
-          - 配套 APNs Helper Tester 验证接收、扩展与 Live Activity 链路
-        tags: ["macOS", "iOS", "Swift", "APNs"]
-        links:
-          - label: App Store
-            url: "https://apps.apple.com/cn/app/apns-helper/id6443608175"
-            primary: true
-          - label: Tester App
-            url: "https://apps.apple.com/cn/app/apns-helper-tester/id6444835507"
-          - label: 开发文档
-            url: "https://wangzhizhou.github.io/APNs-Helper/documentation/apns_helper_doc/"
-          - label: 源码
-            url: "https://github.com/wangzhizhou/APNs-Helper"
-
-  - id: orzgeeker
-    name: OrzGeeker
-    handle: OrzGeeker
-    icon: "piano"
-    description: 芯片音乐播放与解码，以及命令行小工具。
-    github: "https://github.com/OrzGeeker"
-    products:
-      - name: OrzMusic
-        icon: "headphones"
-        status: v0.1.7
-        tagline: 芯片音乐 Web 播放服务
-        description: 面向 KeyGen Music、芯片音乐和模块音乐的 Web 播放服务，整合曲库管理、搜索、播放队列与多格式音频播放。
-        features:
-          - 浏览器原生 / WASM 实时解码，服务端 PCM 缓存兜底
-          - 曲库扫描、搜索与播放队列
-          - Swift / Vapor 后端与深色 Web 播放器
-          - 外置 OrzAudioCore SDK 提供解码能力
-        tags: ["Swift", "Vapor", "Web"]
-        links:
-          - label: 在线播放
-            url: "https://music.jokerhub.cn"
-            primary: true
-          - label: 源码
-            url: "https://github.com/OrzGeeker/OrzMusic"
-
-      - name: OrzAudioCore
-        icon: "audio-lines"
-        status: v1.6.0
-        tagline: 芯片音乐解码 SDK
-        description: OrzMusic 使用的跨平台解码 SDK，对外暴露稳定且带版本的 C ABI，附带官方 Swift 与 TypeScript 绑定，解码实例相互隔离、可并发渲染。
-        features:
-          - 稳定 C ABI，官方提供 Swift 与 TypeScript 绑定
-          - 覆盖 23 种格式，支持流式解码、seek 与 subsong
-          - macOS / iOS / Android / Web / Windows 多平台产物
-          - builtin-lite 与 full 双 profile，许可证边界清晰
-        tags: ["C", "Swift", "WASM", "SDK"]
-        links:
-          - label: 源码
-            url: "https://github.com/OrzGeeker/OrzAudioCore"
-            primary: true
-          - label: 最新版本
-            url: "https://github.com/OrzGeeker/OrzAudioCore/releases/latest"
-
-      - name: OrzTinyPNG
-        icon: "image-down"
-        status: 0.2.0
-        tagline: 命令行图片压缩与 AI 水印清理
-        description: 用 TinyPNG API 在终端压缩 PNG / JPG / WebP，并可无损剥离 C2PA、Exif / XMP 中的 AI 溯源标记，或在你指定的矩形区域内重绘可见水印。
-        features:
-          - tiny 一条命令压缩整个目录，dry run 可预估配额消耗
-          - 无损剥离 C2PA manifest 与各类 AI 标签，像素不重新编码
-          - 可见水印区域重绘，本地执行不消耗 API 配额
-          - 纯 Python wheel，密钥存入系统钥匙串，PyPI 分发
-        tags: ["Python", "CLI", "图片处理"]
-        links:
-          - label: PyPI
-            url: "https://pypi.org/project/OrzTinyPNG/"
-            primary: true
-          - label: 源码
-            url: "https://github.com/OrzGeeker/OrzTinyPNG"
-
-  - id: orzmc
-    name: OrzMC
-    handle: OrzMC
-    icon: "pickaxe"
-    description: Minecraft 服务器生态：客户端、Paper 插件、世界备份与运维工具。
-    site: "https://orzmc.jokerhub.cn"
-    github: "https://github.com/OrzMC"
-    products:
-      - name: OrzMC 2.0
-        icon: "blocks"
-        status: v2.18.2
-        tagline: 跨平台 Minecraft 启动与部署
-        description: 一条命令安装与启动的 Minecraft 客户端启动 / 服务端部署工具，多版本并存并自动托管 Java 运行时。
-        features:
-          - 客户端 / 服务端一版本一目录，多版本并存
-          - 自动下载并托管 JRE，无需系统 Java
-          - 服务端一键部署、EULA 处理与优雅关闭
-          - macOS / Linux / Windows × x86_64 / arm64
-        tags: ["Minecraft", "Python", "CLI"]
-        links:
-          - label: 产品页
-            url: "https://orzmc.github.io/OrzPythonMC/"
-            primary: true
-          - label: PyPI
-            url: "https://pypi.org/project/orzmc-app/"
-          - label: 源码
-            url: "https://github.com/OrzMC/OrzPythonMC"
-
-      - name: OrzMCBackup
-        icon: "database-backup"
-        status: 持续更新
-        tagline: Minecraft 世界优化与备份
-        description: 按玩家活跃时间逐区块裁剪世界体积，并提供优化备份与全量备份的合并恢复，让服务器备份更小、更快、更安全。
-        features:
-          - 按 InhabitedTime 阈值裁剪低活跃区块
-          - 真实案例：18.6 GB 世界备份到 2.2 GB（-88.3%）
-          - 强制加载保护，多档阈值逐字节验证零非预期丢失
-          - Java / Rust 双实现，支持槽位级 merge 恢复
-        tags: ["Minecraft", "Kotlin", "Rust", "备份"]
-        links:
-          - label: 产品页
-            url: "https://orzmc.github.io/OrzMCBackup/"
-            primary: true
-          - label: 源码
-            url: "https://github.com/OrzMC/OrzMCBackup"
-
-      - name: OrzMC Plugin
-        icon: "bot"
-        status: v1.0.32
-        tagline: Paper 服务器管理与多平台机器人
-        description: 统一 QQ / Telegram / Discord / 飞书 / 微信的 Paper 服务器管理插件，内置权限、白名单、跨服传送与运维能力。
-        features:
-          - 多平台 IM 统一接入，也支持内置直连通道
-          - 四级权限链、申请审核与白名单自动管理
-          - 跨服传送门、TNT 防护、传送弓等服务器管理
-          - 中英双语、29 项运行时可热加载配置
-        tags: ["Paper", "Java", "Minecraft"]
-        links:
-          - label: Hangar
-            url: "https://hangar.papermc.io/OrzMC/OrzMC"
-            primary: true
-          - label: Modrinth
-            url: "https://modrinth.com/plugin/orzmc"
-          - label: 源码
-            url: "https://github.com/OrzMC/OrzMCPlugin"
-
-  - id: easyopc
-    name: EasyOPC
-    handle: EasyIndie
-    icon: "code-2"
-    description: AI 时代一人公司基础设施建设：输入法、效率工具与 IM 网关服务。
-    site: "https://opc.jokerhub.cn"
-    github: "https://github.com/EasyIndie"
-    products:
-      - name: 萤火虫 Lampyris
-        icon: "keyboard"
-        status: v1.4.3
-        tagline: 默认离线的中文输入法
-        description: 默认离线的 macOS 中文输入法，五笔优先、拼音兜底，核心零网络、零遥测，安装包轻量且开源可审计。
-        features:
-          - 五笔与拼音混合输入，无需切换模式
-          - 默认离线、零遥测、无账号
-          - 原生 macOS 体验，Universal 包支持 macOS 13+
-          - Rust 引擎，后续规划 Windows / Linux / 移动端
-        tags: ["macOS", "输入法", "Rust"]
-        links:
-          - label: 产品页
-            url: "https://input.jokerhub.cn/"
-            primary: true
-          - label: 最新版本
-            url: "https://github.com/EasyIndie/EasyInputMethod/releases/latest"
-          - label: 源码
-            url: "https://github.com/EasyIndie/EasyInputMethod"
-
-      - name: 谷蹬 EasyAPIClock
-        icon: "alarm-clock"
-        status: v1.0.0
-        tagline: DeepSeek API 峰谷价格时钟
-        description: 常驻 macOS 菜单栏的 DeepSeek API 峰谷价格时钟，显示当前价格时段、模型单价差异与下一次切换倒计时。
-        features:
-          - 按北京时间计算峰谷，覆盖周末与法定节假日
-          - 菜单栏倒计时与中等 / 强提醒
-          - 远程规则包更新，SHA-256 完整性校验
-          - 原生 SwiftUI，无需账号与 API Key
-        tags: ["macOS", "SwiftUI", "DeepSeek"]
-        links:
-          - label: 产品页
-            url: "https://easyindie.github.io/EasyAPIClock/"
-            primary: true
-          - label: 最新版本
-            url: "https://github.com/EasyIndie/EasyAPIClock/releases/latest"
-          - label: 源码
-            url: "https://github.com/EasyIndie/EasyAPIClock"
-
-      - name: EasyBot
-        icon: "messages-square"
-        status: v0.0.51
-        tagline: 统一多平台 IM 网关
-        description: Rust 编写的高性能 IM Gateway，把 Telegram、Discord、飞书、QQ、微信的 API 差异封装在统一的 PlatformAdapter 之后，对外提供一致的 REST API 与 WebSocket。
-        features:
-          - 五平台接入，统一 REST API 发送 + WebSocket 实时接收
-          - 进程外插件系统，ed25519 签名，无需重编译主程序
-          - tokio + axum 全异步，SQLite / PostgreSQL 双存储
-          - Prometheus 指标、配额限流、审计哈希链与 SBOM 签名发布
-        tags: ["Rust", "IM Gateway", "WebSocket"]
-        links:
-          - label: 源码
-            url: "https://github.com/EasyIndie/EasyBot"
-            primary: true
-          - label: 最新版本
-            url: "https://github.com/EasyIndie/EasyBot/releases/latest"
+- id: personal
+  name: 个人项目
+  handle: wangzhizhou
+  icon: user-round
+  description: 个人发布的工具。
+  github: https://github.com/wangzhizhou
+  products:
+  - name: APNs Helper
+    icon: bell
+    status: 已上架 App Store
+    tagline: Apple 推送调试与诊断
+    description: 面向 APNs 开发与联调的 macOS / iOS 工具，发送真实推送请求并还原完整请求、响应与错误信息，快速定位通知未送达或解码异常。
+    features:
+    - 支持 alert、background、voip、fileprovider、location、liveactivity 全部推送类型
+    - JSON Payload 工作台，按原样发送并内置各类推送模板
+    - .p8 JWT 凭据与多 App 预设，敏感数据保存在 Keychain
+    - 配套 APNs Helper Tester 验证接收、扩展与 Live Activity 链路
+    tags:
+    - macOS
+    - iOS
+    - Swift
+    - APNs
+    links:
+    - label: App Store
+      url: https://apps.apple.com/cn/app/apns-helper/id6443608175
+      primary: true
+    - label: Tester App
+      url: https://apps.apple.com/cn/app/apns-helper-tester/id6444835507
+    - label: 开发文档
+      url: https://wangzhizhou.github.io/APNs-Helper/documentation/apns_helper_doc/
+    - label: 源码
+      url: https://github.com/wangzhizhou/APNs-Helper
+    home: representative
+    rank: 1
+    repo: wangzhizhou/APNs-Helper
+    cta: App Store
+- id: orzgeeker
+  name: OrzGeeker
+  handle: OrzGeeker
+  icon: piano
+  description: 音频解码、播放与实用工具。
+  github: https://github.com/OrzGeeker
+  products:
+  - name: OrzMusic
+    icon: headphones
+    status: v0.2.0
+    tagline: 芯片音乐 Web 播放服务
+    description: 面向 KeyGen Music、芯片音乐和模块音乐的 Web 播放服务，整合曲库管理、搜索、播放队列与多格式音频播放。
+    features:
+    - 浏览器原生 / WASM 实时解码，服务端 PCM 缓存兜底
+    - 曲库扫描、搜索与播放队列
+    - Swift / Vapor 后端与深色 Web 播放器
+    - 外置 OrzAudioCore SDK 提供解码能力
+    tags:
+    - Swift
+    - Vapor
+    - Web
+    links:
+    - label: 在线播放
+      url: https://music.jokerhub.cn
+      primary: true
+    - label: 源码
+      url: https://github.com/OrzGeeker/OrzMusic
+    repo: OrzGeeker/OrzMusic
+    cta: 在线播放
+  - name: OrzAudioCore
+    icon: audio-lines
+    status: v1.6.0
+    tagline: 跨平台音频解码 SDK
+    description: 稳定 C ABI，提供 Swift 与 TypeScript 绑定，支持多平台集成。
+    features:
+    - 稳定 C ABI，官方提供 Swift 与 TypeScript 绑定
+    - 覆盖 23 种格式，支持流式解码、seek 与 subsong
+    - macOS / iOS / Android / Web / Windows 多平台产物
+    - builtin-lite 与 full 双 profile，许可证边界清晰
+    tags:
+    - C
+    - Swift
+    - WASM
+    - SDK
+    links:
+    - label: 源码
+      url: https://github.com/OrzGeeker/OrzAudioCore
+      primary: true
+    - label: 最新版本
+      url: https://github.com/OrzGeeker/OrzAudioCore/releases/latest
+    home: focus
+    rank: 2
+    repo: OrzGeeker/OrzAudioCore
+    cta: 源码
+  - name: OrzTinyPNG
+    icon: image-down
+    status: 0.2.0
+    tagline: 命令行图片压缩与隐私清理
+    description: 终端批量压缩 PNG、JPG、WebP，支持按需处理图片附带的隐私信息。
+    features:
+    - 批量压缩，dry run 预估配额
+    - 本地处理图片隐私信息；保留必要的来源与授权标识
+    - Python CLI，系统钥匙串保护 API 密钥
+    tags:
+    - Python
+    - CLI
+    - 图片处理
+    links:
+    - label: PyPI
+      url: https://pypi.org/project/OrzTinyPNG/
+      primary: true
+    - label: 源码
+      url: https://github.com/OrzGeeker/OrzTinyPNG
+    repo: OrzGeeker/OrzTinyPNG
+    cta: PyPI
+- id: orzmc
+  name: OrzMC
+  handle: OrzMC
+  icon: pickaxe
+  description: Minecraft 服务端运维、插件与部署工具。
+  site: https://orzmc.jokerhub.cn
+  github: https://github.com/OrzMC
+  products:
+  - name: OrzMC 2.0
+    icon: blocks
+    status: v2.19.2
+    tagline: 跨平台 Minecraft 启动与部署
+    description: 一条命令安装与启动的 Minecraft 客户端启动 / 服务端部署工具，多版本并存并自动托管 Java 运行时。
+    features:
+    - 客户端 / 服务端一版本一目录，多版本并存
+    - 自动下载并托管 JRE，无需系统 Java
+    - 服务端一键部署、EULA 处理与优雅关闭
+    - macOS / Linux / Windows，支持 x86_64 / arm64
+    tags:
+    - Minecraft
+    - Python
+    - CLI
+    links:
+    - label: 产品页
+      url: https://orzmc.github.io/OrzPythonMC/
+      primary: true
+    - label: PyPI
+      url: https://pypi.org/project/orzmc-app/
+    - label: 源码
+      url: https://github.com/OrzMC/OrzPythonMC
+    repo: OrzMC/OrzPythonMC
+    cta: 产品页
+  - name: OrzMCBackup
+    icon: database-backup
+    status: 恢复验证中
+    tagline: Minecraft 世界备份与恢复
+    description: 按区块活跃度进行选择性优化备份，支持合并重建。灾备安全基线正在验证，不能替代独立全量备份。
+    features:
+    - 选择性裁剪，支持强制加载保护
+    - 特定世界案例：18.6 GB 降至 2.2 GB（减少 88.3%，非无损）
+    - Java / Rust 双实现；合并重建不等同于精确时间点恢复
+    tags:
+    - Minecraft
+    - Kotlin
+    - Rust
+    - 备份
+    links:
+    - label: 产品页
+      url: https://orzmc.github.io/OrzMCBackup/
+      primary: true
+    - label: 源码
+      url: https://github.com/OrzMC/OrzMCBackup
+    home: focus
+    rank: 1
+    repo: OrzMC/OrzMCBackup
+    cta: 产品页
+  - name: OrzMC Plugin
+    icon: bot
+    status: 1.0.32
+    tagline: Paper 服务器管理与多平台机器人
+    description: 统一 QQ / Telegram / Discord / 飞书 / 微信的 Paper 服务器管理插件，内置权限、白名单、跨服传送与运维能力。
+    features:
+    - 多平台 IM 统一接入，也支持内置直连通道
+    - 四级权限链、申请审核与白名单自动管理
+    - 跨服传送门、TNT 防护、传送弓等服务器管理
+    - 中英双语、29 项运行时可热加载配置
+    tags:
+    - Paper
+    - Java
+    - Minecraft
+    links:
+    - label: Hangar
+      url: https://hangar.papermc.io/OrzMC/OrzMC
+      primary: true
+    - label: Modrinth
+      url: https://modrinth.com/plugin/orzmc
+    - label: 源码
+      url: https://github.com/OrzMC/OrzMCPlugin
+    repo: OrzMC/OrzMCPlugin
+    cta: Hangar
+- id: easyopc
+  name: EasyIndie
+  handle: EasyIndie
+  icon: code-2
+  description: 独立开发与 AI 工程工具。
+  site: https://opc.jokerhub.cn
+  github: https://github.com/EasyIndie
+  products:
+  - name: EasySticker
+    icon: image-down
+    status: v0.4.1
+    home: focus
+    rank: 3
+    repo: EasyIndie/EasySticker
+    tagline: 自托管表情包制作工作流
+    description: 批量导入或生成、规格转换、校验与打包，一站完成表情包制作。
+    features:
+    - 支持生成与批量导入
+    - 平台规格转换和补齐辅助素材
+    - 本地或自托管，结构化 ZIP 导出
+    tags:
+    - 表情包
+    - 自托管
+    - AI
+    links:
+    - label: 使用指南
+      url: https://github.com/EasyIndie/EasySticker/blob/main/docs/usage.md
+      primary: true
+    - label: 最新版本
+      url: https://github.com/EasyIndie/EasySticker/releases/latest
+    - label: 源码
+      url: https://github.com/EasyIndie/EasySticker
+    cta: 使用指南
+  - name: 萤火虫 Lampyris
+    icon: keyboard
+    status: v1.6.6
+    tagline: 离线、轻量的中文输入法
+    description: 默认离线的 macOS 中文输入法，五笔优先、拼音兜底，核心零网络、零遥测，安装包轻量且开源可审计。
+    features:
+    - 五笔与拼音混合输入，无需切换模式
+    - 默认离线、零遥测、无账号
+    - 原生 macOS 体验，Universal 包支持 macOS 13 及以上
+    - Rust 引擎，后续规划 Windows / Linux / 移动端
+    tags:
+    - macOS
+    - 输入法
+    - Rust
+    links:
+    - label: 产品页
+      url: https://input.jokerhub.cn/
+      primary: true
+    - label: 最新版本
+      url: https://github.com/EasyIndie/EasyInputMethod/releases/latest
+    - label: 源码
+      url: https://github.com/EasyIndie/EasyInputMethod
+    home: representative
+    rank: 2
+    repo: EasyIndie/EasyInputMethod
+    cta: 产品页
+  - name: 谷蹬 EasyAPIClock
+    icon: alarm-clock
+    status: v1.0.0
+    tagline: DeepSeek API 峰谷价格时钟
+    description: 常驻 macOS 菜单栏的 DeepSeek API 峰谷价格时钟，显示当前价格时段、模型单价差异与下一次切换倒计时。
+    features:
+    - 按北京时间计算峰谷，覆盖周末与法定节假日
+    - 菜单栏倒计时与中等 / 强提醒
+    - 远程规则包更新，SHA-256 完整性校验
+    - 原生 SwiftUI，无需账号与 API Key
+    tags:
+    - macOS
+    - SwiftUI
+    - DeepSeek
+    links:
+    - label: 产品页
+      url: https://easyindie.github.io/EasyAPIClock/
+      primary: true
+    - label: 最新版本
+      url: https://github.com/EasyIndie/EasyAPIClock/releases/latest
+    - label: 源码
+      url: https://github.com/EasyIndie/EasyAPIClock
+    repo: EasyIndie/EasyAPIClock
+    cta: 产品页
+  - name: EasyBot
+    icon: messages-square
+    status: v0.0.57
+    tagline: 统一多平台 IM 网关
+    description: Rust 编写的高性能 IM Gateway，把 Telegram、Discord、飞书、QQ、微信的 API 差异封装在统一的 PlatformAdapter 之后，对外提供一致的 REST API 与 WebSocket。
+    features:
+    - 五平台接入，统一 REST API 发送，WebSocket 实时接收
+    - 进程外插件系统，ed25519 签名，无需重编译主程序
+    - tokio 和 axum 全异步，SQLite / PostgreSQL 双存储
+    - Prometheus 指标、配额限流、审计哈希链与 SBOM 签名发布
+    tags:
+    - Rust
+    - IM Gateway
+    - WebSocket
+    links:
+    - label: 源码
+      url: https://github.com/EasyIndie/EasyBot
+      primary: true
+    - label: 最新版本
+      url: https://github.com/EasyIndie/EasyBot/releases/latest
+    home: representative
+    rank: 3
+    repo: EasyIndie/EasyBot
+    cta: 源码

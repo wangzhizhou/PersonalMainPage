@@ -3,18 +3,19 @@
 baseURL = "/"
 defaultContentLanguage = "zh-cn"
 locale = "zh-CN"
-title = "王志舟 · JokerHub"
+title = "JokerHub"
 theme = "PaperMod"
-copyright = "© 王志舟"
-enableEmoji = true
+copyright = "Joker"
+enableEmoji = false
 enableRobotsTXT = true
 pygmentsUseClasses = true
 pygmentsCodeFences = true
 
 [params]
-  description = "王志舟（Joker）的个人主页：独立开发者、iOS / Swift 开发者，这里展示我的产品、项目与文字。"
-  keywords = ["王志舟", "Joker", "iOS", "Swift", "Vapor", "独立开发", "产品"]
-  author = "王志舟"
+  description = "Joker 的个人主页：AI Native 独立开发者，分享开源产品、工程实践与专业履历。"
+  keywords = ["Joker", "JokerHub", "Swift", "Rust", "AI Native", "开源", "独立开发"]
+  author = "Joker"
+  images = ["images/share-card.png"]
   DateFormat = "2006-01-02"
   defaultTheme = "auto"
   disableThemeToggle = false
@@ -48,18 +49,13 @@ pygmentsCodeFences = true
 
   [params.home]
     eyebrow = "你好，我是"
-    name = "王志舟"
     alias = "Joker"
-    status = "独立开发者"
-    tagline = "做客户端，也做工具与服务"
-    description = "约 10 年 Apple 平台客户端开发经验，长期从事 IM 多媒体框架、图片预览体系与 App 启动性能优化；现在以独立开发者身份做 macOS 工具、IM 网关与在线服务。"
-    productsTitle = "精选产品"
-    productsSubtitle = "几个最近在做的产品，完整清单见产品全览。"
-    avatar = "/images/avatar.jpg"
-
-  [params.contact]
-    email = "824219521@qq.com"
-    text = "邮件联系"
+    status = "AI Native 独立开发者"
+    tagline = "开源生态建设者"
+    description = "约 10 年 Apple 平台开发经验，专注原生客户端、跨平台基础设施与开源产品。"
+    productsTitle = "重点产品"
+    productsSubtitle = "当前长期投入的方向。"
+    avatar = "/images/joker-avatar.webp"
 
 [[params.socialIcons]]
   name = "github"
@@ -70,11 +66,6 @@ pygmentsCodeFences = true
   name = "youtube"
   title = "YouTube"
   url = "https://www.youtube.com/@wangzhizhou"
-
-[[params.socialIcons]]
-  name = "email"
-  title = "Email"
-  url = "mailto:824219521@qq.com"
 
 [menu]
 

@@ -1,54 +1,48 @@
 {{ define "main" }}
-{{ $data := hugo.Data.showcase }}
-{{ $groups := $data.groups }}
-{{ $productCount := 0 }}
-{{ range $groups }}
-  {{ $productCount = add $productCount (len .products) }}
-{{ end }}
-
-<section class="page-hero">
-  <p class="section-eyebrow">PRODUCTS &amp; PROJECTS</p>
+{{ $groups := hugo.Data.showcase.groups }}
+{{ $count := 0 }}{{ range $groups }}{{ $count = add $count (len .products) }}{{ end }}
+<section class="page-hero page-heading">
+  <p class="section-eyebrow">PRODUCTS</p>
   <h1>{{ .Title }}</h1>
   <div class="page-intro">{{ .Content }}</div>
-  <p class="page-meta">{{ len $groups }} 个来源 · {{ $productCount }} 个项目</p>
+  <p class="page-meta">{{ $count }} 个项目，{{ len $groups }} 个来源</p>
 </section>
-
-<nav class="group-nav" aria-label="项目分组">
-  {{ range $groups }}
-    <a href="#{{ .id }}">{{ partial "icon" .icon }} {{ .name }} <span>{{ len .products }}</span></a>
-  {{ end }}
+{{ partial "page-update-note.html" (dict "label" "最近核对" "date" hugo.Data.showcase.updated) }}
+<nav class="group-nav portfolio-filters" aria-label="项目分类">
+  <a href="#all" data-filter="all" aria-current="true">{{ partial "icon" "layout-grid" }}全部 <span>{{ $count }}</span></a>
+  {{ range $groups }}<a href="#{{ .id }}" data-filter="{{ .id }}">{{ partial "icon" .icon }} {{ .name }} <span>{{ len .products }}</span></a>{{ end }}
 </nav>
-
-{{ range $index, $group := $groups }}
-  <details class="showcase-group" id="{{ .id }}"{{ if eq $index 0 }} open{{ end }}>
-    <summary class="group-head">
-      <span class="section-eyebrow group-eyebrow">{{ partial "icon" .icon }} @{{ .handle }}</span>
-      <h2 class="group-name">{{ .name }}</h2>
-      <span class="group-desc">{{ .description }}</span>
-      <span class="group-toggle">
-        <span>{{ len .products }} 个产品</span>
-        <span class="group-toggle-icon" aria-hidden="true"></span>
-      </span>
-    </summary>
-
-    <div class="group-body">
-      <div class="group-links">
-        {{ with .site }}
-          <a class="btn btn-ghost btn-sm" href="{{ . }}" target="_blank" rel="noopener">官网 ↗</a>
-        {{ end }}
-        {{ with .github }}
-          <a class="btn btn-ghost btn-sm" href="{{ . }}" target="_blank" rel="noopener">GitHub ↗</a>
-        {{ end }}
-      </div>
-
-      <div class="showcase-grid">
-        {{ range .products }}
-          {{ partial "products/card" . }}
-        {{ end }}
-      </div>
-    </div>
-  </details>
-{{ end }}
-
-<p class="page-note">项目清单整理自 GitHub，最近同步：{{ $data.updated }}。部分产品页位于自定义域名，访问速度可能受网络环境影响。</p>
+<div class="portfolio-catalog" aria-label="项目列表">
+  {{ range $groups }}{{ $g := . }}{{ range .products }}
+    {{ partial "products/card" (dict "item" . "mode" "catalog" "group" $g.name "groupID" $g.id) }}
+  {{ end }}{{ end }}
+</div>
+<script>
+(function () {
+  const tabs = Array.from(document.querySelectorAll('.portfolio-filters a'));
+  const cards = Array.from(document.querySelectorAll('.portfolio-catalog .portfolio-card'));
+  function update() {
+    const hash = location.hash.substring(1);
+    const group = tabs.some(t => t.dataset.filter === hash) ? hash : 'all';
+    tabs.forEach(t => {
+      if (t.dataset.filter === group) t.setAttribute('aria-current', 'true');
+      else t.removeAttribute('aria-current');
+    });
+    cards.forEach(c => { c.hidden = group !== 'all' && c.dataset.group !== group; });
+    const active = tabs.find(t => t.dataset.filter === group);
+    if (active && active.offsetLeft < active.parentElement.scrollLeft)
+      active.parentElement.scrollLeft = active.offsetLeft;
+  }
+  tabs.forEach(t => t.addEventListener('click', function (event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    event.stopImmediatePropagation(); // filtering, not PaperMod anchor scrolling
+    history.pushState(null, '', t.getAttribute('href'));
+    update();
+  }));
+  window.addEventListener('hashchange', update);
+  window.addEventListener('popstate', update);
+  update();
+})();
+</script>
 {{ end }}

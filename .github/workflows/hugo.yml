@@ -53,7 +53,7 @@ jobs:
 
       - name: 校验简历数据
         run: |
-          python3 -m pip install --quiet pyyaml jsonschema
+          python3 -m pip install --quiet pyyaml jsonschema pymupdf playwright fonttools brotli
           python3 scripts/validate_resumes.py
 
       - name: 解析域名并构建
@@ -73,6 +73,32 @@ jobs:
           echo "自定义域名: ${SITE_CNAME:-无}"
           echo "文件数量: $(find Orz/public -type f | wc -l)"
           du -sh Orz/public
+
+      - name: 验证公开站点内容
+        run: python3 scripts/check_site.py
+
+      - name: 检查产品发行版本
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/check_product_releases.py
+
+      - name: 桌面与移动端预览
+        if: github.event_name == 'pull_request'
+        run: |
+          if ! command -v google-chrome >/dev/null; then
+            python3 -m playwright install --with-deps chromium
+          fi
+          python3 scripts/check_browser.py
+
+      - name: 上传验收预览
+        if: github.event_name == 'pull_request' && success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-review-preview
+          path: |
+            preview-evidence/
+            Orz/public/
+          retention-days: 7
 
       - name: 部署到 gh-pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

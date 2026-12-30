@@ -7,3 +7,11 @@ Orz/.hugo_build.lock
 public.tar.gz
 _gen/
 resources/
+
+# Password-protected resume: never commit unencrypted inputs or preview payloads.
+.resume-private/
+Orz/static/resume/*-private.enc
+
+# Complete content is only provisioned in an access-controlled deployment.
+Orz/static/resume/*-full.json
+Orz/static/resume/*-full.pdf

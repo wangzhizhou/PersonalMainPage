@@ -1,0 +1,3 @@
+{{- with .date }}
+<p class="page-update-note{{ if $.webOnly }} resume-web-only{{ end }}">{{ $.label }} <time datetime="{{ . }}">{{ . }}</time></p>
+{{- end }}

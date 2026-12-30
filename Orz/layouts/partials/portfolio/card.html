@@ -1,0 +1,38 @@
+{{- $p := .item -}}
+{{- $mode := .mode -}}
+{{- $group := .group | default "" -}}
+{{- $primary := index (where $p.links "primary" true) 0 -}}
+{{- $secondary := dict -}}
+{{- if eq $primary.label "源码" -}}
+  {{- range where $p.links "label" "最新版本" -}}{{- $secondary = . -}}{{- end -}}
+{{- else -}}
+  {{- range where $p.links "label" "源码" -}}{{- $secondary = . -}}{{- end -}}
+{{- end -}}
+<article class="portfolio-card {{ if eq $mode "home" }}product-card{{ else }}showcase-card{{ end }}"{{ with .groupID }} data-group="{{ . }}"{{ end }}>
+  <div class="portfolio-card-top">
+    <span class="portfolio-icon">{{ partial "icon" ($p.icon | default "package") }}</span>
+    {{ with $p.status }}<span class="portfolio-status{{ if eq . "恢复验证中" }} portfolio-status-check{{ end }}">{{ . }}</span>{{ end }}
+  </div>
+  <div class="portfolio-identity">
+    <h3>{{ $p.name }}</h3>
+    {{ with $group }}<p class="portfolio-org">{{ . }}</p>{{ end }}
+  </div>
+  <p class="portfolio-summary">{{ $p.tagline }}</p>
+  <div class="portfolio-tags">
+    {{ range first 3 $p.tags }}<span>{{ . }}</span>{{ end }}
+  </div>
+  {{ if eq $mode "catalog" }}
+  <details class="portfolio-details">
+    <summary>查看详情 {{ partial "icon" "chevron-down" }}</summary>
+    {{ with $p.description }}<p>{{ . }}</p>{{ end }}
+    {{ with $p.features }}<ul>{{ range . }}<li>{{ partial "icon" "check" }}<span>{{ . }}</span></li>{{ end }}</ul>{{ end }}
+    <div class="portfolio-extra-links">
+      {{ range $p.links }}{{ if and (not .primary) (ne .url $secondary.url) }}<a href="{{ .url }}" target="_blank" rel="noopener">{{ .label }} {{ partial "icon" "external-link" }}</a>{{ end }}{{ end }}
+    </div>
+  </details>
+  {{ end }}
+  <div class="portfolio-actions">
+    <a class="portfolio-primary" href="{{ $primary.url }}" target="_blank" rel="noopener" aria-label="{{ $p.name }}：{{ $primary.label }}">{{ $primary.label }} {{ partial "icon" "external-link" }}</a>
+    {{ with $secondary.url }}<a class="portfolio-secondary" href="{{ . }}" target="_blank" rel="noopener" aria-label="{{ $p.name }}：{{ $secondary.label }}">{{ if eq $secondary.label "源码" }}{{ partial "icon" "github" }}{{ else }}{{ partial "icon" "external-link" }}{{ end }}{{ if eq $secondary.label "源码" }}GitHub{{ else }}{{ $secondary.label }}{{ end }}</a>{{ end }}
+  </div>
+</article>

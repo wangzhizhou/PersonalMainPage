@@ -1,4 +1,4 @@
-# 简历数据 · 王志舟
+# 简历数据 / 王志舟
 #
 # 数据与样式完全分离：本文件只描述「有什么内容」，不包含任何 HTML / CSS。
 # 字段说明与扩展方式见 docs/resume-data.md，机器可读约束见 schemas/resume.schema.json。
@@ -20,28 +20,14 @@ person:
   alias: Joker
   # 与首页一致的头像，打印 PDF 时显示在右上角
   photo: /images/avatar.jpg
-  birthDate: "1991-08-25"
-  hometown: 山西朔州
-  education: 硕士研究生
   yearsOfExperience: 约10年 iOS 开发经验
   headline: Apple 高级客户端开发工程师 / AI Native 客户端工程师
   jobTargets:
     - Apple 高级客户端开发工程师
     - AI Native 客户端工程师
   summary: 约 **10 年** Apple 平台客户端开发经验，主要负责 IM 多媒体消息框架、图片预览体系与 App 启动性能优化，具备客户端架构设计、通用 SDK 与工程效率建设经验；近年扩展到鸿蒙客户端与 Rust SDK 能力接入，当前在做 AI 工程基础设施与 AI Native 客户端的实践。
-  facts:
-    - label: 出生日期
-      value: 1991年08月25日
-    - label: 学历
-      value: 硕士研究生
-    - label: 籍贯
-      value: 山西朔州
 
 contacts:
-  - type: phone
-    label: 电话
-    value: (+86) 15102272032
-    href: "tel:+8615102272032"
   - type: email
     label: 邮箱
     value: 824219521@qq.com
@@ -61,24 +47,32 @@ sections:
     variant: compact
     entries:
       - title: 天津大学
-        subtitle: 控制科学与工程 · 硕士研究生
-        period: "2013.09 – 2016.01"
+        institution:
+          logo: /images/education/tju.webp
+          homepage: https://www.tju.edu.cn/
+          source: https://www.tju.edu.cn/tdgk/tdbs.htm
+        subtitle: 控制科学与工程 / 硕士研究生
+        period: "2013.09 至 2016.01"
       - title: 南昌大学
-        subtitle: 自动化 · 本科
-        period: "2009.09 – 2013.07"
+        institution:
+          logo: /images/education/ncu.webp
+          homepage: https://www.ncu.edu.cn/
+          source: https://www.ncu.edu.cn/xxgk/xxxh.htm
+        subtitle: 自动化 / 本科
+        period: "2009.09 至 2013.07"
 
   - id: experience
     title: 工作经历
     type: entries
     variant: detailed
     entries:
-      - title: 北京有竹居网络技术有限公司（字节跳动 · 抖音）
-        subtitle: 客户端研发工程师 · 产品研发和工程架构部
-        period: "2019.07 – 2026.05"
+      - title: 北京有竹居网络技术有限公司（字节跳动 / 抖音）
+        subtitle: 客户端研发工程师 / 产品研发和工程架构部
+        period: "2019.07 至 2026.05"
         summary: 负责飞书、本地生活、幸福里房产三条业务线的客户端研发，覆盖 iOS、鸿蒙与跨平台基础能力。
         # groups 按时间由近到远排列
         groups:
-          - label: 飞书 · 鸿蒙客户端
+          - label: 飞书 / 鸿蒙客户端
             bullets:
               - 负责 IM 多媒体消息与图片预览业务，抽象出统一的发送框架与预览体系，支撑 **7 类**消息接入。
           - label: 本地生活
@@ -91,16 +85,16 @@ sections:
               - 沉淀运营弹窗、通用文件上传、VoIP 推送等通用 SDK。
 
       - title: 北京酷讯科技有限公司（美团酒旅）
-        subtitle: iOS 开发工程师 · 终端研发
-        period: "2018.05 – 2019.05"
+        subtitle: iOS 开发工程师 / 终端研发
+        period: "2018.05 至 2019.05"
         bullets:
           - 参与酒店旅行业务客户端视觉改版与 React Native 动态化重构。
           - 扩展 FLEX 调试工具，用 Method Swizzling 记录视图初始化调用栈，快速定位 UI 组件创建位置。
           - 用 Python 脚本按接口字段生成客户端数据模型，结合 Jenkins 实现版本自动升级与发布，工具已发布至 PyPI。
 
       - title: 北京暴风科技股份有限公司（暴风影音）
-        subtitle: iOS 开发工程师 · 无线研发
-        period: "2016.02 – 2018.04"
+        subtitle: iOS 开发工程师 / 无线研发
+        period: "2016.02 至 2018.04"
         bullets:
           - 负责 DLNA 投屏模块，基于 Platinum C++ 库封装 Objective-C 接口，实现设备发现、投屏播放与播放控制。
           - 处理多厂商及非标准 DLNA 设备的兼容性问题，统一客户端播放控制逻辑与状态同步。
@@ -108,7 +102,7 @@ sections:
 
       - title: 天津九安医疗电子股份有限公司
         subtitle: iOS 开发工程师（实习）
-        period: "2015.03 – 2015.09"
+        period: "2015.03 至 2015.09"
         bullets:
           - 基于 TUTK 交互协议实现 IP 摄像机的视频获取、播放与设备控制。
 
@@ -135,7 +129,7 @@ sections:
     variant: detailed
     entries:
       - title: 飞书鸿蒙 IM 多媒体消息框架与图片预览体系
-        subtitle: 飞书 · 鸿蒙客户端
+        subtitle: 飞书 / 鸿蒙客户端
         summary: 在鸿蒙端统一 7 类 IM 消息的发送流程，并统一图片、视频、音频的预览体验。
         tags: [ArkTS, RxJS, IM 多媒体消息, 图片预览, Rust SDK 适配]
         groups:
@@ -166,7 +160,7 @@ sections:
             text: 启动任务收敛到主线程必需的最小集合，冷启动耗时达到 1 秒以内的业务目标。
 
       - title: 骑手自配送 App 从 0 到 1
-        subtitle: 本地生活 · 骑手自配送
+        subtitle: 本地生活 / 骑手自配送
         summary: 基于抖音直播带货业务自建近距离配送运力，需要从零建设独立的骑手端 App。
         tags: [iOS, WebSocket, 地理位置上报, 语音播报链路]
         groups:

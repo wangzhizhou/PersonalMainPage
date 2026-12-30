@@ -2,13 +2,13 @@
 <footer class="site-footer">
   <div class="site-footer-inner">
     <div class="footer-brand">
-      <a class="footer-logo" href="{{ "" | relLangURL }}">JokerHub<span>.</span></a>
+      <a class="footer-logo" href="{{ "" | relLangURL }}">JokerHub</a>
       <p>{{ site.Params.home.status }}</p>
     </div>
 
     <nav class="footer-nav" aria-label="页脚导航">
       {{ range site.Menus.main }}
-        <a href="{{ .URL | relLangURL }}">{{ .Name }}</a>
+        <a href="{{ .URL | relLangURL }}"{{ if eq .Identifier "resume" }} data-resume-entry="{{ .URL | relURL }}"{{ end }}>{{ if eq .Identifier "resume" }}{{ partial "resume-option-label.html" (dict "normal" .Name "alternate" "完整简历") }}{{ else }}{{ .Name }}{{ end }}</a>
       {{ end }}
     </nav>
 
@@ -18,45 +18,16 @@
   </div>
 
   <div class="site-footer-bottom">
-    <p class="footer-copy">© {{ now.Year }} {{ site.Params.author | default "王志舟" }}</p>
+    <p class="footer-copy">Copyright {{ now.Year }} {{ site.Params.author | default "Joker" }}</p>
     <p class="footer-powered">
-      Powered by <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a>
-      &amp; <a href="https://github.com/adityatelange/hugo-PaperMod" target="_blank" rel="noopener">PaperMod</a>
+      基于 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a>
+      和 <a href="https://github.com/adityatelange/hugo-PaperMod" target="_blank" rel="noopener">PaperMod</a>
     </p>
   </div>
 </footer>
 
 <script>
   (function () {
-    function openGroup(hash) {
-      if (!hash || hash.indexOf("#") !== 0) return;
-      var target = document.querySelector(hash);
-      if (!target || target.tagName !== "DETAILS") return;
-
-      // 先关闭其他分组，再展开目标，避免页面高度变化导致滚动位置偏移
-      document.querySelectorAll("details.showcase-group[open]").forEach(function (group) {
-        if (group !== target) group.open = false;
-      });
-      target.open = true;
-    }
-
-    document.addEventListener(
-      "click",
-      function (event) {
-        var target = event.target;
-        var link = target instanceof Element ? target.closest(".group-nav a") : null;
-        if (!link) return;
-        openGroup(link.getAttribute("href"));
-      },
-      true
-    );
-
-    window.addEventListener("hashchange", function () {
-      openGroup(window.location.hash);
-    });
-
-    openGroup(window.location.hash);
-
     // 打印 / 导出 PDF 时展开所有折叠段落，避免细节被漏印
     function expandFolds() {
       document.querySelectorAll("details.resume-fold").forEach(function (fold) {
@@ -75,3 +46,5 @@
     }
   })();
 </script>
+
+<script type="module" src="{{ "/js/resume-mode.js" | relURL }}"></script>
