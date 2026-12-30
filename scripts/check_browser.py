@@ -4,6 +4,7 @@ from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 from threading import Thread
+from urllib.parse import urlsplit
 import os
 import json
 import shutil
@@ -14,6 +15,7 @@ out=root/'preview-evidence';out.mkdir(exist_ok=True)
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(root/'Orz/public')))
 Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'
+private_origin='https://jokerhub-v2-review.minimaxim8192.chatgpt.site'
 fixture = json.dumps(dict(version=1,profile='wangzhizhou',birthDate='示例日期',education='示例学历',hometown='示例籍贯',phone='00000000000'), ensure_ascii=False)
 chrome=shutil.which('google-chrome') or shutil.which('google-chrome-stable')
 with sync_playwright() as p:
@@ -169,12 +171,27 @@ with sync_playwright() as p:
                     assert abs(mail['x']-meta['x'])<2
 
                     page.emulate_media(media='screen')
+                    # Test public-to-private navigation with a *local* emulation
+                    # of the companion's origin. Never send requests to the real
+                    # protected Site or place real private information in CI.
+                    def companion(route):
+                        url=urlsplit(route.request.url)
+                        assert url.scheme=='https' and url.netloc==urlsplit(private_origin).netloc
+                        local=base+url.path+('?' + url.query if url.query else '')
+                        response=route.fetch(url=local)
+                        route.fulfill(response=response)
+                    context.route(private_origin+'/**',companion)
                     # Test real modifier / hover semantics with fictional data only.
                     requests=[]
+                    public_private_requests=[]
+                    def reject_public_private(route):
+                        public_private_requests.append(route.request.url)
+                        route.fulfill(status=404,body='Not published')
+                    context.route(base+'/resume/wangzhizhou-full.*',reject_public_private)
                     def provide_full(route):
                         requests.append(route.request.url)
                         route.fulfill(status=200, content_type='application/json', body=fixture)
-                    page.route('**/resume/wangzhizhou-full.json',provide_full)
+                    page.route(private_origin+'/resume/wangzhizhou-full.json',provide_full)
                     nav=page.locator('#menu a[data-resume-entry]')
                     pdf=page.locator('[data-public-pdf]')
                     assert nav.locator('[data-standard-label]').is_visible()
@@ -209,10 +226,12 @@ with sync_playwright() as p:
                     # The alternate PDF opens directly, normal PDF remains public.
                     page.evaluate("window.open = (url) => {window.__openedResumePdf=url;}")
                     pdf.click(modifiers=['Alt'])
-                    assert page.evaluate('window.__openedResumePdf').endswith('wangzhizhou-full.pdf#zoom=100')
+                    assert page.evaluate('window.__openedResumePdf')==private_origin+'/resume/wangzhizhou-full.pdf#zoom=100'
                     assert pdf.get_attribute('href')==original_pdf
                     nav.click(modifiers=['Alt'])
                     page.locator('[data-resume-mode=full]').wait_for()
+                    assert page.evaluate('location.origin')==private_origin
+                    assert requests==[private_origin+'/resume/wangzhizhou-full.json']
                     assert page.locator('#resume-basic-info [data-private-resume-value]:visible').count()==4
                     assert '示例学历' in page.locator('#resume-basic-info .resume-facts').inner_text()
                     assert page.locator('#resume-basic-info a[href^="tel:"]:visible').count()==1
@@ -228,6 +247,7 @@ with sync_playwright() as p:
                     page.emulate_media(media='print')
                     assert page.locator('.resume-print-meta [data-private-resume-value]:visible').count()==4
                     page.emulate_media(media='screen')
+                    page.evaluate("window.open = (url) => {window.__openedResumePdf=url;}")
                     pdf.hover()
                     page.keyboard.down('Alt')
                     assert pdf.locator('[data-alt-label]').inner_text()=='预览公开 PDF'
@@ -246,6 +266,8 @@ with sync_playwright() as p:
                     page.goto(base+'/',wait_until='networkidle')
                     page.locator('#menu a[data-resume-entry]').click(modifiers=['Alt'])
                     page.locator('[data-resume-mode=full]').wait_for()
+                    assert page.evaluate('location.origin')==private_origin
+                    assert all(r.startswith(private_origin+'/') for r in requests)
                     assert page.evaluate('location.pathname')=='/resume/'
                     assert page.evaluate('location.hash')==''
                     assert page.locator('[data-private-resume-value]').count()==8
@@ -255,7 +277,17 @@ with sync_playwright() as p:
                     assert page.locator('[data-resume-mode=public]').count()==1
                     assert page.locator('[data-private-resume-value]').count()==0
                     assert page.locator('#resume-basic-info .resume-facts').is_hidden()
-                    page.unroute('**/resume/wangzhizhou-full.json')
+                    # A manually entered full fragment on the public origin is
+                    # also redirected; private data is never requested there.
+                    page.goto(base+'/resume/#resume-full',wait_until='networkidle')
+                    page.locator('[data-resume-mode=full]').wait_for()
+                    assert page.evaluate('location.origin')==private_origin
+                    assert all(r.startswith(private_origin+'/') for r in requests)
+                    page.unroute(private_origin+'/resume/wangzhizhou-full.json')
+                    context.unroute(private_origin+'/**',companion)
+                    page.goto(base+path,wait_until='networkidle')
+                    assert not public_private_requests
+                    context.unroute(base+'/resume/wangzhizhou-full.*',reject_public_private)
                     assert page.locator('[data-resume-status]').is_hidden()
                     assert page.locator('#resume-unlock-dialog').count()==0
 

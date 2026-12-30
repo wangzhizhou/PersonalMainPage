@@ -1,5 +1,11 @@
 // An alternate action, deliberately not an authentication mechanism.
 // Complete data must be served only from an independently authorized deployment.
+// GitHub Pages contains no private payload. The companion enforces access on
+// the page, JSON, and PDF at the hosting layer, regardless of the shortcut.
+const PRIVATE_ORIGIN = 'https://jokerhub-v2-review.minimaxim8192.chatgpt.site';
+const PRIVATE_RESUME = new URL('/resume/#resume-full', PRIVATE_ORIGIN);
+const PRIVATE_PDF = new URL('/resume/wangzhizhou-full.pdf#zoom=100', PRIVATE_ORIGIN);
+const privateHost = location.origin === PRIVATE_ORIGIN;
 const FULL_FRAGMENT = '#resume-full';
 const root = document.querySelector('[data-resume-mode]');
 const status = document.querySelector('[data-resume-status]');
@@ -103,7 +109,7 @@ function reset() {
 }
 
 async function toggleFull() {
-  if (!root) return;
+  if (!root || !privateHost) return;
   if (full || pending) { reset(); return; }
   const current = ++generation;
   pending = new AbortController();
@@ -152,12 +158,14 @@ document.addEventListener('click',event=>{
     if (!root || !publicPdf) return;
     event.preventDefault();
     // The download gesture is intercepted; open the alternate PDF directly.
-    const alternate = full ? publicPdf : root.dataset.fullPdf+'#zoom=100';
+    const alternate = full ? publicPdf : (privateHost ? root.dataset.fullPdf+'#zoom=100' : PRIVATE_PDF.href);
     window.open(alternate,'_blank','noopener');
     return;
   }
   event.preventDefault();
-  if (root) {
+  if (!privateHost) {
+    location.assign(PRIVATE_RESUME.href);
+  } else if (root) {
     void toggleFull();
   } else {
     const target=new URL(link.dataset.resumeEntry,location.href);
@@ -168,8 +176,12 @@ document.addEventListener('click',event=>{
 });
 
 if (root && location.hash===FULL_FRAGMENT) {
-  history.replaceState(history.state,'',location.pathname+location.search);
-  void toggleFull();
+  if (privateHost) {
+    history.replaceState(history.state,'',location.pathname+location.search);
+    void toggleFull();
+  } else {
+    location.replace(PRIVATE_RESUME.href);
+  }
 }
 window.addEventListener('pagehide',()=>{optionHeld=false;reset();});
 render();
