@@ -3083,17 +3083,11 @@ a {
   .portfolio-card:hover { transform: none; }
 }
 
-/* Apple-style alternate actions: retain the normal layout, no visible unlock entry. */
-.resume-option-label { display: inline-grid; grid-template-areas: "label"; align-items: center; }
-.resume-option-label > span { grid-area: label; white-space: nowrap; }
-.resume-option-label [data-alt-label] { visibility: hidden; pointer-events: none; }
-[data-alternate-active="true"] .resume-option-label [data-standard-label] { visibility: hidden; }
-[data-alternate-active="true"] .resume-option-label [data-alt-label] { visibility: visible; }
+/* Alternate actions occupy only the currently visible label's natural width. */
+.resume-option-label { display: inline-flex; align-items: center; }
+.resume-option-label > span { white-space: nowrap; }
+.resume-option-label [data-alt-label] { display: none; }
+[data-alternate-active="true"] .resume-option-label [data-standard-label] { display: none; }
+[data-alternate-active="true"] .resume-option-label [data-alt-label] { display: inline; }
 .resume-mode-status { font-size: 13px; color: var(--secondary); margin-top: 8px; }
 .resume-mode-status[hidden] { display: none !important; }
-/* On a narrow/touch layout reserve only the current label, preserving the default compact nav. */
-@media (max-width: 700px) {
-  .resume-option-label [data-alt-label] { display: none; }
-  [data-alternate-active="true"] .resume-option-label [data-standard-label] { display: none; }
-  [data-alternate-active="true"] .resume-option-label [data-alt-label] { display: inline; }
-}

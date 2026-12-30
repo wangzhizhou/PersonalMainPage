@@ -85,19 +85,23 @@ with sync_playwright() as p:
                     assert nav.locator('[data-alt-label]').is_visible()
                     assert nav.locator('[data-alt-label]').inner_text()=='完整简历'
                     assert not nav.locator('[data-standard-label]').is_visible()
-                    if width>700: assert abs(nav.bounding_box()['width']-initial_width)<1
+                    assert nav.bounding_box()['width'] > initial_width + 8, (width, initial_width, nav.bounding_box())
                     page.keyboard.up('Alt')
                     assert nav.locator('[data-standard-label]').is_visible()
                     assert not nav.locator('[data-alt-label]').is_visible()
+                    assert abs(nav.bounding_box()['width']-initial_width)<1
                     # Reverse order: hold Option first, then hover the PDF.
                     page.locator('h1').hover()
+                    pdf_width=pdf.bounding_box()['width']
                     page.keyboard.down('Alt')
                     pdf.hover()
                     assert pdf.locator('[data-alt-label]').is_visible()
                     assert pdf.locator('[data-alt-label]').inner_text()=='预览完整 PDF'
+                    assert pdf.bounding_box()['width']>pdf_width+8
                     page.locator('h1').hover()
                     assert not pdf.locator('[data-alt-label]').is_visible()
                     page.keyboard.up('Alt')
+                    assert abs(pdf.bounding_box()['width']-pdf_width)<1
                     assert len(requests)==0
                     assert page.locator('[data-private-resume-value]').count()==0
                     # The alternate PDF opens directly, normal PDF remains public.
@@ -110,6 +114,13 @@ with sync_playwright() as p:
                     assert page.locator('#resume-basic-info [data-private-resume-value]:visible').count()==3
                     assert page.locator('#resume-basic-info a[href^="tel:"]:visible').count()==1
                     assert pdf.get_attribute('href').endswith('wangzhizhou-full.pdf#zoom=100')
+                    assert pdf.locator('[data-standard-label]').inner_text()=='预览完整 PDF'
+                    assert nav.locator('[data-standard-label]').inner_text()=='完整简历'
+                    assert pdf.locator('[data-standard-label]').is_visible()
+                    assert pdf.bounding_box()['width']>pdf_width+8
+                    nav.click()
+                    assert page.locator('[data-resume-mode=full]').count()==1
+
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                     page.emulate_media(media='print')
                     assert page.locator('.resume-print-meta [data-private-resume-value]:visible').count()==3
@@ -124,6 +135,8 @@ with sync_playwright() as p:
                     nav.click(modifiers=['Alt'])
                     assert page.locator('[data-private-resume-value]').count()==0
                     assert pdf.get_attribute('href')==original_pdf
+                    assert pdf.locator('[data-standard-label]').inner_text()=='预览 PDF'
+                    assert abs(pdf.bounding_box()['width']-pdf_width)<1
                     assert page.locator('[data-resume-mode=public]').count()==1
                     # From another page, Option navigation goes straight to complete mode, without a dialog.
                     page.goto(base+'/',wait_until='networkidle')
@@ -132,6 +145,8 @@ with sync_playwright() as p:
                     assert page.evaluate('location.pathname')=='/resume/'
                     assert page.evaluate('location.hash')==''
                     assert page.locator('[data-private-resume-value]').count()==6
+                    assert page.locator('[data-public-pdf] [data-standard-label]').inner_text()=='预览完整 PDF'
+                    assert page.locator('[data-public-pdf]').get_attribute('href').endswith('wangzhizhou-full.pdf#zoom=100')
                     page.reload(wait_until='networkidle')
                     assert page.locator('[data-resume-mode=public]').count()==1
                     assert page.locator('[data-private-resume-value]').count()==0

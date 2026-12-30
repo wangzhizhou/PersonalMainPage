@@ -18,16 +18,20 @@ let statusTimer;
 
 function render() {
   for (const link of links) {
-    const alternate = link.hasAttribute('data-public-pdf')
+    const isPdf = link.hasAttribute('data-public-pdf');
+    const standard = isPdf ? (full ? '预览完整 PDF' : '预览 PDF') : (full ? '完整简历' : '简历');
+    const alternate = isPdf
       ? (full ? '预览公开 PDF' : '预览完整 PDF')
       : (full ? '公开简历' : '完整简历');
+    const normal = link.querySelector('[data-standard-label]');
     const label = link.querySelector('[data-alt-label]');
+    if (normal.textContent !== standard) normal.textContent = standard;
     if (label.textContent !== alternate) label.textContent = alternate;
     const active = optionHeld && (link.matches(':hover') || link.matches(':focus-visible'));
     link.toggleAttribute('data-alternate-active',active);
     if (active) link.setAttribute('data-alternate-active','true');
     const originalTitle = link.dataset.originalTitle;
-    if (originalTitle !== undefined) link.title = active ? alternate : originalTitle;
+    if (originalTitle !== undefined) link.title = active ? alternate : (full ? standard : originalTitle);
   }
 }
 
@@ -130,7 +134,16 @@ async function toggleFull() {
 
 document.addEventListener('click',event=>{
   const link=event.target.closest?.('a[data-resume-entry],a[data-public-pdf]');
-  if (!link || !links.includes(link) || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.button!==0) return;
+  if (!link || !links.includes(link) || event.ctrlKey || event.metaKey || event.shiftKey || event.button!==0) return;
+  if (!event.altKey) {
+    // In complete mode the plain resume link refers to the current complete resume.
+    // Preserve the mode on same-page navigation; the alternate action remains public.
+    if (root && full && link.hasAttribute('data-resume-entry')) {
+      event.preventDefault();
+      window.scrollTo({top:0,behavior:'auto'});
+    }
+    return;
+  }
   if (link.hasAttribute('data-public-pdf')) {
     if (!root || !publicPdf) return;
     event.preventDefault();
