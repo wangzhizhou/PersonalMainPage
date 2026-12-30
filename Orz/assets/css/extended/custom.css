@@ -1580,6 +1580,33 @@ a {
   line-height: 1.6;
 }
 
+/* Skill categories align with the first tag, including wrapped rows. */
+@media screen {
+  #resume-skills .resume-definition {
+    grid-template-columns: 132px minmax(0, 1fr);
+    column-gap: 20px;
+  }
+
+  #resume-skills .resume-definition-label {
+    padding-top: 2px;
+  }
+
+  #resume-skills .resume-tags {
+    margin-top: 0;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  #resume-skills .resume-definition {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  #resume-skills .resume-definition-label {
+    padding-top: 0;
+  }
+}
+
 .resume-definition-body p {
   margin: 0;
   color: var(--content);

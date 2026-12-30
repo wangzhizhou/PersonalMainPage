@@ -92,6 +92,26 @@ with sync_playwright() as p:
                     assert page.locator('#resume-basic-info .resume-links a[href*="github.com"]').count()==0
                     assert page.locator('.header-social a[href*="github.com"]:visible').count()==(1 if width>360 else 0)
                     assert page.locator('a[href*="github.com"]:visible').count()>=1
+                    # Skill labels line up with the first tag row, not the
+                    # middle of a wrapped group; on mobile they stack tightly.
+                    skills=page.locator('#resume-skills .resume-definition')
+                    assert skills.count()==6
+                    boxes=[]
+                    for row in skills.all():
+                        label=row.locator('.resume-definition-label').bounding_box()
+                        tags=row.locator('.resume-tags')
+                        first=tags.locator('span').first.bounding_box()
+                        group=tags.bounding_box()
+                        assert tags.evaluate("(t)=>t.scrollWidth<=t.clientWidth+1")
+                        assert abs(first['x']-group['x'])<=1
+                        if width>768:
+                            assert abs(label['y']+label['height']/2-first['y']-first['height']/2)<=2, (width,label,first)
+                            assert first['x']-label['x']>=120
+                        else:
+                            assert abs(label['x']-first['x'])<=1
+                            assert 5<=first['y']-label['y']-label['height']<=7, (width,label,first)
+                        boxes.append(first)
+                    assert max(b['x'] for b in boxes)-min(b['x'] for b in boxes)<=1
                     assert page.locator('.resume-toc a').count()==5
                     toc=page.locator('.resume-toc')
                     tabs=toc.locator('a')
@@ -242,6 +262,7 @@ with sync_playwright() as p:
                 # Force a paint after fonts settle; validate local font is loadable.
                 assert page.evaluate("""async () => { await document.fonts.load('400 16px JokerHub CJK','王志舟'); await document.fonts.ready; return document.fonts.check('400 16px JokerHub CJK','王志舟'); }""")
                 if width!=320: page.screenshot(path=str(out/f'{name}-{width}-{scheme}.png'),full_page=True)
+                if name=='resume': page.locator('#resume-skills').screenshot(path=str(out/f'skills-{width}-{scheme}.png'))
             assert not page_errors, (width,scheme,page_errors)
             context.close()
     browser.close()
