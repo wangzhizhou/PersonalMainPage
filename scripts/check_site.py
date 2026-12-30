@@ -69,6 +69,9 @@ assert not {'birthDate','hometown'} & resume['person'].keys()
 assert not any(c['type']=='phone' for c in resume['contacts'])
 html=(PUBLIC/'resume/index.html').read_text()
 assert 'data-resume-unlock' in html and 'resume-unlock.js' in html
+assert 'data-resume-entry' in (PUBLIC/'index.html').read_text()
+assert 'data-unlock' not in html and 'data-lock' not in html and 'data-private-pdf' not in html
+assert 'id=resume-basic-info' in html or 'id="resume-basic-info"' in html
 assert 'data-private-resume-value' not in html
 assert 'tel:' not in html and not re.search(r'(?<!\d)1[3-9]\d{9}(?!\d)',html)
 pdf=fitz.open(PUBLIC/'resume/wangzhizhou-resume.pdf')

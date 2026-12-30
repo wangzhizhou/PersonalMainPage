@@ -48,15 +48,19 @@ with sync_playwright() as p:
                     assert page.locator('.showcase-card:visible').count()==11
                     page.goto(base+path,wait_until='networkidle')
                 if name=='resume':
-                    assert page.locator('.resume-hero .resume-public-meta:visible').count()==1
-                    assert page.locator('.resume-public-meta li:visible').count()==3
-                    assert page.locator('section#resume-basic-info').count()==0
-                    assert page.locator('.resume-public-meta a[href^="mailto:"]:visible').count()==1
-                    assert page.locator('.resume-public-meta a[href*="github.com"]:visible').count()==1
-                    assert page.locator('.resume-toc a').count()==4
+                    assert page.locator('section#resume-basic-info:visible').count()==1
+                    assert page.locator('#resume-basic-info .resume-facts li:visible').count()==1
+                    assert page.locator('#resume-basic-info .resume-contact a[href^="mailto:"]:visible').count()==1
+                    assert page.locator('#resume-basic-info .resume-links a[href*="github.com"]:visible').count()==1
+                    assert page.locator('.resume-toc a').count()==5
                     assert page.locator('.resume-section-head span').first.inner_text()=='01'
+                    assert page.locator('.resume-section-head span').nth(1).inner_text()=='02'
+                    assert page.locator('[data-unlock], [data-lock], [data-private-pdf]').count()==0
+                    assert page.locator('#resume-unlock-dialog').is_hidden()
+                    assert page.locator('[data-public-pdf]').get_attribute('href').endswith('#zoom=100')
+                    original_pdf=page.locator('[data-public-pdf]').get_attribute('href')
                     page.emulate_media(media='print')
-                    assert page.locator('.resume-public-meta:visible').count()==0
+                    assert page.locator('#resume-basic-info:visible').count()==0
                     assert page.locator('.resume-hero .resume-facts.resume-print-only:visible').count()==1
                     meta=page.locator('.resume-print-meta:visible').bounding_box()
                     degree=page.locator('.resume-print-meta .resume-facts li:visible').first.bounding_box()
@@ -68,34 +72,43 @@ with sync_playwright() as p:
                     # Exercise encrypted supplement using synthetic data in the browser only.
                     page.route('**/resume/wangzhizhou-private.enc', lambda route: route.fulfill(status=200, content_type='application/octet-stream', body=fixture))
                     assert page.locator('[data-private-resume-value]').count()==0
-                    page.locator('[data-unlock]').click()
+                    page.locator('[data-public-pdf]').click(modifiers=['Alt'])
                     page.locator('#resume-unlock-password').fill('wrong-password')
                     page.locator('#resume-unlock-dialog [type=submit]').click()
                     page.locator('#resume-unlock-dialog [role=status]').filter(has_text='密码错误或完整版暂不可用，请重试。').wait_for()
                     assert page.locator('[data-private-resume-value]').count()==0
                     page.locator('#resume-unlock-password').fill('ci-only-fixture-not-a-real-secret-123')
                     page.locator('#resume-unlock-dialog [type=submit]').click()
-                    page.locator('[data-lock]').wait_for(state='visible')
-                    assert page.locator('.resume-public-meta [data-private-resume-value]:visible').count()==3
+                    page.locator('#resume-unlock-dialog').wait_for(state='hidden')
+                    assert page.locator('#resume-basic-info [data-private-resume-value]:visible').count()==3
                     assert page.locator('.resume-public-meta a[href^="tel:"]:visible').count()==1
-                    assert page.locator('[data-public-pdf]').is_hidden()
-                    assert page.locator('[data-private-pdf]').is_visible()
-                    assert page.locator('[data-private-pdf]').evaluate("async a => (await (await fetch(a.href)).text()).startsWith('%PDF-')")
+                    assert page.locator('[data-public-pdf]').is_visible()
+                    assert page.locator('[data-public-pdf]').get_attribute('href').startswith('blob:')
+                    assert page.locator('[data-public-pdf]').evaluate("async a => (await (await fetch(a.href)).text()).startsWith('%PDF-')")
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                     page.emulate_media(media='print')
                     assert page.locator('.resume-print-meta [data-private-resume-value]:visible').count()==3
                     page.emulate_media(media='screen')
-                    page.locator('[data-lock]').click()
+                    page.locator('[data-public-pdf]').click(modifiers=['Alt'])
                     assert page.locator('[data-private-resume-value]').count()==0
-                    assert page.locator('[data-private-pdf]').is_hidden()
-                    assert page.locator('[data-private-pdf]').get_attribute('href') is None
+                    assert page.locator('[data-public-pdf]').get_attribute('href')==original_pdf
                     assert page.locator('[data-public-pdf]').is_visible()
-                    page.locator('[data-unlock]').click()
+                    page.locator('[data-public-pdf]').click(modifiers=['Alt'])
                     page.locator('#resume-unlock-dialog [data-cancel]').click()
                     assert page.locator('#resume-unlock-dialog').is_hidden()
                     page.reload(wait_until='networkidle')
                     assert page.locator('[data-private-resume-value]').count()==0
                     page.unroute('**/resume/wangzhizhou-private.enc')
+                    # Normal site navigation remains unchanged; modified navigation opens the password dialog.
+                    page.goto(base+'/',wait_until='networkidle')
+                    page.locator('#menu a[data-resume-entry]').click(modifiers=['Alt'])
+                    page.locator('#resume-unlock-dialog').wait_for(state='visible')
+                    assert page.evaluate('location.pathname')=='/resume/'
+                    assert page.evaluate('location.hash')==''
+                    page.locator('#resume-unlock-dialog [data-cancel]').click()
+                    assert page.locator('#resume-unlock-dialog').is_hidden()
+                    assert page.locator('[data-private-resume-value]').count()==0
+
                 # Force a paint after fonts settle; validate local font is loadable.
                 assert page.evaluate("""async () => { await document.fonts.load('400 16px JokerHub CJK','王志舟'); await document.fonts.ready; return document.fonts.check('400 16px JokerHub CJK','王志舟'); }""")
                 if width!=320: page.screenshot(path=str(out/f'{name}-{width}-{scheme}.png'),full_page=True)

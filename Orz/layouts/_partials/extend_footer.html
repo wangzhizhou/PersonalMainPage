@@ -8,7 +8,7 @@
 
     <nav class="footer-nav" aria-label="页脚导航">
       {{ range site.Menus.main }}
-        <a href="{{ .URL | relLangURL }}">{{ .Name }}</a>
+        <a href="{{ .URL | relLangURL }}"{{ if eq .Identifier "resume" }} data-resume-entry="{{ .URL | relURL }}"{{ end }}>{{ .Name }}</a>
       {{ end }}
     </nav>
 
@@ -46,3 +46,5 @@
     }
   })();
 </script>
+
+<script type="module" src="{{ "/js/resume-unlock.js" | relURL }}"></script>

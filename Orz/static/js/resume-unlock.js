@@ -26,23 +26,42 @@ export async function decryptResume(data, password, profile) {
   return {birthDate:payload.birthDate, hometown:payload.hometown, phone:payload.phone, pdf};
 }
 
+// The modifier is an unobtrusive entry point, not an authentication factor.
+// A fragment carries only the request to show a password box, never a secret.
+const ACCESS_FRAGMENT = '#resume-access';
 function setup() {
   const root = document.querySelector('[data-resume-unlock]');
+  let toggle = null;
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a[data-resume-entry], a[data-public-pdf]');
+    if (!link || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+    if (link.hasAttribute('data-public-pdf') && !toggle) return;
+    event.preventDefault();
+    if (toggle) {
+      toggle(link);
+    } else {
+      const destination = new URL(link.dataset.resumeEntry, location.href);
+      if (destination.origin !== location.origin) return;
+      destination.hash = ACCESS_FRAGMENT;
+      location.assign(destination.href);
+    }
+  });
   if (!root) return;
+
   const dialog = document.getElementById('resume-unlock-dialog');
   const form = dialog.querySelector('form');
   const password = form.querySelector('input');
   const status = dialog.querySelector('[role="status"]');
   const submit = form.querySelector('[type="submit"]');
-  const unlock = root.querySelector('[data-unlock]');
-  const lock = root.querySelector('[data-lock]');
-  const publicPdf = root.querySelector('[data-public-pdf]');
-  const privatePdf = root.querySelector('[data-private-pdf]');
-  const meta = document.getElementById('resume-basic-info');
+  const pdfLink = root.querySelector('[data-public-pdf]');
+  const publicHref = pdfLink?.getAttribute('href');
+  const webFacts = document.querySelector('#resume-basic-info .resume-facts');
+  const webContact = document.querySelector('#resume-basic-info .resume-contact');
   const printFacts = document.querySelector('.resume-print-meta .resume-facts');
   const printContact = document.querySelector('.resume-print-meta .resume-contact');
   let objectUrl = null;
   let attempt = 0;
+  let trigger = null;
 
   function reset() {
     ++attempt;
@@ -52,57 +71,73 @@ function setup() {
     document.querySelectorAll('[data-private-resume-value]').forEach(n => n.remove());
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = null;
-    privatePdf.removeAttribute('href');
-    privatePdf.hidden = true;
-    lock.hidden = true;
-    unlock.hidden = false;
-    if (publicPdf) publicPdf.hidden = false;
+    if (publicHref) pdfLink.setAttribute('href', publicHref);
     if (dialog.open) dialog.close();
   }
-  function item(container, text, label, phone = false) {
+
+  function fact(container, text, label, prepend = false) {
     if (!container) return;
     const li = document.createElement('li');
     li.dataset.privateResumeValue = '';
-    const value = document.createElement(phone ? 'a' : 'span');
-    value.textContent = text;
-    if (phone) value.href = 'tel:' + text.replace(/[ ()-]/g,'');
-    if (container === meta) {
-      const icon = document.querySelector('#resume-unlock-icon-' + (phone ? 'phone' : label === '出生日期' ? 'calendar' : 'pin'));
-      li.append(icon.content.cloneNode(true));
-    }
-    if (label) value.setAttribute('aria-label', label + '：' + text);
-    // Print facts use plain text: the print template hides label spans.
-    if (container === printFacts && !phone) {
-      li.textContent = text;
-      li.setAttribute('aria-label', label + '：' + text);
-    } else li.append(value);
-    if (container === meta) {
-      const next = meta.querySelector(phone ? 'a[href*="github.com"]' : 'a[href^="mailto:"]');
-      meta.insertBefore(li, next ? next.closest('li') : null);
-    } else container.append(li);
+    const title = document.createElement('span');
+    title.textContent = label;
+    li.append(title, document.createTextNode(text));
+    li.setAttribute('aria-label', label + '：' + text);
+    if (prepend) container.prepend(li); else container.append(li);
   }
-  unlock.addEventListener('click', () => {
+  function phone(container, text, web = false) {
+    if (!container) return;
+    const li = document.createElement('li');
+    li.dataset.privateResumeValue = '';
+    const a = document.createElement('a');
+    a.href = 'tel:' + text.replace(/[ ()-]/g, '');
+    if (web) {
+      const label = document.createElement('strong');
+      label.className = 'resume-contact-label';
+      label.textContent = '电话';
+      a.append(label, document.createTextNode('：'));
+    }
+    a.append(document.createTextNode(text));
+    a.setAttribute('aria-label', '电话：' + text);
+    li.append(a);
+    container.prepend(li);
+  }
+
+  toggle = link => {
+    if (objectUrl) {
+      reset();
+      link?.focus();
+      return;
+    }
+    if (dialog.open) return;
+    trigger = link || pdfLink;
     status.textContent = '';
-    if (!window.isSecureContext || !crypto.subtle) {
+    if (!window.isSecureContext || !window.crypto?.subtle) {
       status.textContent = '请通过 HTTPS 安全连接访问完整版。';
       submit.disabled = true;
     }
     dialog.showModal();
     password.focus();
-  });
+  };
+
+  if (location.hash === ACCESS_FRAGMENT) {
+    history.replaceState(history.state, '', location.pathname + location.search);
+    toggle(null);
+  }
+
   dialog.querySelector('[data-cancel]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
     ++attempt;
     password.value = '';
     submit.disabled = false;
     status.textContent = '';
+    trigger?.focus();
+    trigger = null;
   });
-  lock.addEventListener('click', () => { reset(); unlock.focus(); });
   window.addEventListener('pagehide', reset);
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    if (submit.disabled) return;
-    if (!password.value) return;
+    if (submit.disabled || !password.value) return;
     const current = ++attempt;
     const supplied = password.value;
     password.value = '';
@@ -112,8 +147,7 @@ function setup() {
     try {
       const response = await fetch(root.dataset.envelope, {cache:'no-store',credentials:'same-origin',redirect:'error'});
       if (!response.ok) throw new Error('Unavailable');
-      const buffer = await response.arrayBuffer();
-      payload = await decryptResume(buffer, supplied, root.dataset.profile);
+      payload = await decryptResume(await response.arrayBuffer(), supplied, root.dataset.profile);
     } catch {
       if (current === attempt && dialog.open) {
         status.textContent = '密码错误或完整版暂不可用，请重试。';
@@ -123,20 +157,15 @@ function setup() {
       return;
     }
     if (current !== attempt || !dialog.open) return;
-    item(meta, payload.birthDate, '出生日期');
-    item(meta, payload.hometown, '籍贯');
-    item(meta, payload.phone, '电话', true);
-    item(printFacts, payload.birthDate, '出生日期');
-    item(printFacts, payload.hometown, '籍贯');
-    item(printContact, payload.phone, '电话', true);
+    fact(webFacts,payload.birthDate,'出生日期',true);
+    fact(webFacts,payload.hometown,'籍贯');
+    phone(webContact,payload.phone,true);
+    fact(printFacts,payload.birthDate,'出生日期',true);
+    fact(printFacts,payload.hometown,'籍贯');
+    phone(printContact,payload.phone);
     objectUrl = URL.createObjectURL(new Blob([payload.pdf], {type:'application/pdf'}));
-    privatePdf.href = objectUrl + '#zoom=100';
-    privatePdf.hidden = false;
-    lock.hidden = false;
-    unlock.hidden = true;
-    if (publicPdf) publicPdf.hidden = true;
+    if (pdfLink) pdfLink.href = objectUrl + '#zoom=100';
     dialog.close();
-    lock.focus();
   });
 }
 if (typeof document !== 'undefined') setup();
