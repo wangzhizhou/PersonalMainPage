@@ -68,6 +68,8 @@ resume=yaml.safe_load((ROOT/'Orz/data/resumes/wangzhizhou.yaml').read_text())
 assert not {'birthDate','hometown'} & resume['person'].keys()
 assert not any(c['type']=='phone' for c in resume['contacts'])
 html=(PUBLIC/'resume/index.html').read_text()
+assert 'data-resume-unlock' in html and 'resume-unlock.js' in html
+assert 'data-private-resume-value' not in html
 assert 'tel:' not in html and not re.search(r'(?<!\d)1[3-9]\d{9}(?!\d)',html)
 pdf=fitz.open(PUBLIC/'resume/wangzhizhou-resume.pdf')
 assert len(pdf)==2 and pdf[0].get_images()
@@ -88,4 +90,6 @@ for p in pdf:
     assert not any(str(l.get('uri','')).startswith('tel:') for l in p.get_links())
 assert '"@type":"Person"' in (PUBLIC/'index.html').read_text()
 assert '"@type":"BlogPosting"' not in html
+import subprocess
+subprocess.run(['node', str(ROOT/'scripts/test_resume_unlock.mjs')], check=True)
 print(f'Site verified: {len(items)} products, 6 highlights, {len(pages)} pages, public 2-page PDF')

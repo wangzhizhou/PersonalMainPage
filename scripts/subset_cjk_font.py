@@ -26,6 +26,8 @@ class Text(HTMLParser):
         if not self.skip:self.chars.update(text)
 p=Text()
 for f in public.rglob('*.html'):p.feed(f.read_text())
+# Static interface messages inserted at runtime also require fallback glyphs.
+for f in (root/'Orz/static/js').glob('*.js'): p.chars.update(f.read_text())
 chars={ord(c) for c in p.chars if 0x3000 <= ord(c) <= 0x9fff or 0xff00 <= ord(c) <= 0xffef}
 assert len(chars)>200
 fonts=Path(sys.argv[1]) if len(sys.argv)>1 else Path('/usr/share/fonts/opentype/noto')
