@@ -134,7 +134,9 @@ with sync_playwright() as p:
                     assert not stamp.is_visible()
                     assert page.locator('.resume-school-link:visible, .resume-toc:visible').count()==0
                     assert page.locator('#resume-basic-info:visible').count()==0
-                    assert page.locator('.resume-links.resume-print-only a[href*="github.com"]:visible').count()==1
+                    # The original print stylesheet deliberately hides external GitHub links.
+                    assert page.locator('.resume-links.resume-print-only a[href*="github.com"]').count()==1
+                    assert page.locator('.resume-links.resume-print-only a[href*="github.com"]:visible').count()==0
                     assert page.locator('.resume-hero .resume-facts.resume-print-only:visible').count()==1
                     meta=page.locator('.resume-print-meta:visible').bounding_box()
                     degree=page.locator('.resume-print-meta .resume-facts li:visible').first.bounding_box()
