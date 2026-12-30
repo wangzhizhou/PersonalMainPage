@@ -90,7 +90,9 @@
 
   {{- /* 编号规则：基本信息（可选）固定为 01，章节从 $mainStart 开始 */ -}}
   {{- $profileNumber := 0 -}}
-  {{- if or $r.person.facts $r.contacts $r.links -}}
+  {{- /* GitHub is already available in the global navigation; retain the link in print only. */ -}}
+  {{- $webLinks := where ($r.links | default slice) "type" "ne" "github" -}}
+  {{- if or $r.person.facts $r.contacts $webLinks -}}
     {{- $profileNumber = add $profileNumber 1 -}}
   {{- end -}}
   {{- $basicNumber := $profileNumber -}}
@@ -149,7 +151,7 @@
             {{ end }}
           </ul>
         {{ end }}
-        {{ with $r.links }}
+        {{ with $webLinks }}
           <ul class="resume-links">
             {{ range . }}
               {{ $link := . }}
