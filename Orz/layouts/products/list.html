@@ -7,6 +7,7 @@
   <div class="page-intro">{{ .Content }}</div>
   <p class="page-meta">{{ $count }} 个项目，{{ len $groups }} 个来源</p>
 </section>
+{{ partial "page-update-note.html" (dict "label" "最近核对" "date" hugo.Data.showcase.updated) }}
 <nav class="group-nav portfolio-filters" aria-label="项目分类">
   <a href="#all" data-filter="all" aria-current="true">{{ partial "icon" "layout-grid" }}全部 <span>{{ $count }}</span></a>
   {{ range $groups }}<a href="#{{ .id }}" data-filter="{{ .id }}">{{ partial "icon" .icon }} {{ .name }} <span>{{ len .products }}</span></a>{{ end }}
@@ -16,7 +17,6 @@
     {{ partial "products/card" (dict "item" . "mode" "catalog" "group" $g.name "groupID" $g.id) }}
   {{ end }}{{ end }}
 </div>
-<p class="page-note">最近核对：{{ hugo.Data.showcase.updated }}</p>
 <script>
 (function () {
   const tabs = Array.from(document.querySelectorAll('.portfolio-filters a'));

@@ -51,6 +51,24 @@ with sync_playwright() as p:
                         assert 0<image['width']<=144
                     assert portrait.evaluate("(i)=>{const s=getComputedStyle(i);return s.borderTopWidth==='1px' && s.paddingTop==='0px' && s.objectFit==='cover'}")
 
+                if name in ('products','resume'):
+                    # The shared date note is visible, outside the title card and directly above navigation.
+                    note=page.locator('.page-update-note')
+                    stamp=note.locator('time')
+                    assert note.count()==1 and stamp.count()==1 and stamp.is_visible()
+                    assert stamp.get_attribute('datetime')
+                    hero=page.locator('.page-heading' if name=='products' else '.resume-hero')
+                    nav=page.locator('.portfolio-filters' if name=='products' else '.resume-toc')
+                    hero_box=hero.bounding_box()
+                    note_box=note.bounding_box()
+                    stamp_box=stamp.bounding_box()
+                    nav_box=nav.bounding_box()
+                    assert 4<=note_box['y']-hero_box['y']-hero_box['height']<=15, (name,width,note_box,hero_box)
+                    assert abs(stamp_box['x']+stamp_box['width']-hero_box['x']-hero_box['width'])<=4
+                    assert 4<=nav_box['y']-note_box['y']-note_box['height']<=16
+                    assert note.evaluate("(n)=>parseFloat(getComputedStyle(n).fontSize)<=13 && parseFloat(getComputedStyle(n).fontWeight)<=400")
+                    assert hero.locator('.page-update-note, .resume-updated').count()==0
+
                 if name=='products':
                     assert page.locator('.showcase-card').count()==11
                     if width<=700:
@@ -65,20 +83,6 @@ with sync_playwright() as p:
                     page.goto(base+path,wait_until='networkidle')
                 if name=='resume':
                     assert '王志舟' in page.locator('h1').inner_text()
-                    # Update time belongs to the action row, never beside the portrait/header.
-                    stamp=page.locator('.resume-actions > time.resume-updated')
-                    assert stamp.count()==1 and stamp.is_visible()
-                    assert page.locator('.resume-hero-top .resume-updated').count()==0
-                    assert stamp.get_attribute('datetime')
-                    stamp_box=stamp.bounding_box()
-                    actions_box=page.locator('.resume-actions').bounding_box()
-                    assert abs(stamp_box['x']+stamp_box['width']-actions_box['x']-actions_box['width'])<=2
-                    pdf_box=page.locator('[data-public-pdf]').bounding_box()
-                    if width>700:
-                        assert abs(stamp_box['y']+stamp_box['height']/2-pdf_box['y']-pdf_box['height']/2)<2
-                    else:
-                        assert stamp_box['y']>=pdf_box['y']+pdf_box['height']
-
                     assert page.locator('.resume-photo').get_attribute('src').endswith('avatar.jpg')
                     assert page.locator('section#resume-basic-info:visible').count()==1
                     assert page.locator('#resume-basic-info .resume-facts li:visible').count()==1

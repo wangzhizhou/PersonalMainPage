@@ -980,11 +980,27 @@ a {
   color: #fff;
 }
 
-.page-note {
-  margin-top: 48px;
+/* Low-emphasis page freshness metadata: outside the primary hero, above navigation. */
+.page-update-note {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 5px;
+  margin: 8px 2px 0;
   color: var(--secondary);
   font-size: 12px;
-  line-height: 1.7;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.page-update-note time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.page-update-note + .resume-toc,
+.page-update-note + .portfolio-filters {
+  margin-top: 10px;
 }
 
 /* ---------- 简历页 ---------- */
@@ -1010,14 +1026,6 @@ a {
 
 .resume-hero-top .section-eyebrow {
   margin: 0;
-}
-
-.resume-updated {
-  margin-inline-start: auto;
-  color: var(--secondary);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .resume-hero h1 {
@@ -3014,7 +3022,6 @@ a {
   .portfolio-filters a span { background: var(--entry); color: var(--secondary); border-radius: 999px; }
   .portfolio-catalog { align-items: start; }
   .portfolio-catalog .portfolio-card { min-height: 282px; }
-  .page-note { margin-top: 24px; font-size: 13px; }
   .resume-hero { position: relative; padding: 36px 40px; }
   .resume-hero .resume-photo { display: block; position: absolute; top: 36px; right: 40px; width: 124px; height: 124px; object-fit: cover; border-radius: 25px; border: 1px solid var(--border); box-shadow: var(--surface-shadow); }
   .resume-hero--photo .resume-hero-top, .resume-hero--photo h1, .resume-hero--photo .resume-role, .resume-hero--photo .resume-summary { padding-right: 152px; }
@@ -3073,7 +3080,6 @@ a {
   .resume-hero--photo .resume-hero-top, .resume-hero--photo h1 { padding-right: 80px; }
   .resume-hero--photo .resume-role, .resume-hero--photo .resume-summary { padding-right: 0; }
   .resume-hero-top { display: block; margin-bottom: 10px; }
-  .resume-updated { flex-basis: 100%; text-align: end; }
   .resume-hero h1 { font-size: 30px; }
   .resume-summary { font-size: 14px; line-height: 1.7; }
   .resume-section { margin-top: 32px; }
