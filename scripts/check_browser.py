@@ -36,6 +36,15 @@ with sync_playwright() as p:
                     assert page.locator('.hero-portrait-image').evaluate('(i)=>i.complete&&i.naturalWidth>0')
                     assert page.locator('.hero-portrait-image').get_attribute('src').endswith('joker-avatar.webp')
                     assert page.locator('.hero-portrait-image').evaluate('(i)=>i.naturalWidth===768 && i.naturalHeight===768')
+                    portrait=page.locator('.hero-refined > img.hero-portrait-image')
+                    assert portrait.count()==1 and page.locator('.hero-card, .hero-card-note').count()==0
+                    image=portrait.bounding_box()
+                    assert abs(image['width']-image['height'])<=1
+                    if width>1024:
+                        assert abs(image['width']-230)<=1
+                    elif width<=700:
+                        assert 0<image['width']<=144
+                    assert portrait.evaluate("(i)=>{const s=getComputedStyle(i);return s.borderTopWidth==='1px' && s.paddingTop==='0px' && s.objectFit==='cover'}")
 
                 if name=='products':
                     assert page.locator('.showcase-card').count()==11
